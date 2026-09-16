@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>রশিদ নোটস</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <h1>📒 রশিদ নোটস</h1>
+
+        <div class="toolbar">
+            <button onclick="addRow()">＋ Row</button>
+            <button onclick="addColumn()">＋ Column</button>
+            <button onclick="deleteRow()">− Row</button>
+            <button onclick="deleteColumn()">− Column</button>
+        </div>
+
+        <div class="table-container">
+
+            <table id="notesTable">
+
+                <thead>
+                    <tr>
+                        <th contenteditable="true">Column 1</th>
+                        <th contenteditable="true">Column 2</th>
+                        <th contenteditable="true">Column 3</th>
+                        <th contenteditable="true">Column 4</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                    </tr>
+
+                    <tr>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                    </tr>
+
+                    <tr>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true"></td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="save-text">💾 লেখা automatically save হবে</p>
+
+    </div>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
