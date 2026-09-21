@@ -4,7 +4,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: Arial, "Noto Sans Bengali", sans-serif;
     background: #f5f6f8;
 }
 
@@ -18,10 +18,15 @@ h1 {
     margin-bottom: 20px;
 }
 
+
+/* =========================
+   TOOLBAR
+========================= */
+
 .toolbar {
     display: flex;
     gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
     flex-wrap: wrap;
 }
 
@@ -36,33 +41,127 @@ button {
 }
 
 button:hover {
-    opacity: 0.8;
+    opacity: 0.85;
 }
+
+.settings-button {
+    background: #555;
+}
+
+
+/* =========================
+   SETTINGS PANEL
+========================= */
+
+.settings-panel {
+    display: none;
+
+    background: white;
+
+    border: 1px solid #ddd;
+
+    border-radius: 12px;
+
+    padding: 16px;
+
+    margin-bottom: 15px;
+
+    max-width: 420px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.settings-panel.show {
+    display: block;
+}
+
+.settings-title {
+    font-size: 18px;
+
+    font-weight: bold;
+
+    margin-bottom: 15px;
+}
+
+.setting-option {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+.setting-option input {
+    width: 20px;
+
+    height: 20px;
+
+    cursor: pointer;
+}
+
+.settings-panel p {
+    color: #666;
+
+    font-size: 14px;
+
+    line-height: 1.5;
+
+    margin: 12px 0;
+}
+
+
+/* =========================
+   TABLE
+========================= */
 
 .table-container {
     width: 100%;
-    overflow-x: auto;
+
+    overflow: auto;
+
     background: white;
+
     border-radius: 10px;
+
+    padding: 5px;
 }
 
 table {
     border-collapse: collapse;
-    width: 100%;
-    min-width: 600px;
+
+    width: max-content;
+
+    min-width: 100%;
+
+    table-layout: fixed;
 }
 
 th,
 td {
+    position: relative;
+
     border: 1px solid #ccc;
-    min-width: 150px;
+
+    min-width: 80px;
+
     height: 45px;
+
     padding: 10px;
+
     text-align: left;
+
+    vertical-align: middle;
+
+    overflow-wrap: break-word;
 }
 
 th {
     background: #eeeeee;
+
     font-weight: bold;
 }
 
@@ -75,8 +174,263 @@ td:focus {
     outline: 2px solid #555;
 }
 
+
+/* =========================
+   RESIZE HANDLES
+   DEFAULT = HIDDEN
+========================= */
+
+.column-resizer,
+.row-resizer {
+    display: none;
+}
+
+
+/* =========================
+   RESIZE MODE ON
+========================= */
+
+.resize-mode .column-resizer {
+    display: block;
+
+    position: absolute;
+
+    top: 0;
+
+    right: -5px;
+
+    width: 14px;
+
+    height: 100%;
+
+    background: #777;
+
+    border-radius: 4px;
+
+    cursor: col-resize;
+
+    z-index: 20;
+
+    touch-action: none;
+}
+
+.resize-mode .column-resizer::after {
+
+    content: "↔";
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    color: white;
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+.resize-mode .row-resizer {
+
+    display: block;
+
+    position: absolute;
+
+    left: 50%;
+
+    bottom: -5px;
+
+    transform: translateX(-50%);
+
+    width: 60px;
+
+    height: 14px;
+
+    background: #777;
+
+    border-radius: 5px;
+
+    cursor: row-resize;
+
+    z-index: 20;
+
+    touch-action: none;
+}
+
+.resize-mode .row-resizer::after {
+
+    content: "↕";
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    color: white;
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* Active */
+
+.resize-mode .column-resizer.active,
+.resize-mode .row-resizer.active {
+    background: #007bff;
+}
+
+
+/* =========================
+   SAVE TEXT
+========================= */
+
 .save-text {
     text-align: center;
+
     color: #666;
+
     margin-top: 15px;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+
+    .app {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    button {
+        padding: 9px 11px;
+
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        min-width: 90px;
+
+        height: 45px;
+
+        padding: 8px;
+    }
+
+    .resize-mode .column-resizer {
+
+        width: 20px;
+
+        right: -10px;
+    }
+
+    .resize-mode .column-resizer::after {
+        font-size: 15px;
+    }
+
+    .resize-mode .row-resizer {
+
+        width: 70px;
+
+        height: 20px;
+
+        bottom: -10px;
+    }
+
+    .resize-mode .row-resizer::after {
+        font-size: 15px;
+    }
+}
+
+
+/* =========================
+   PRINT
+========================= */
+
+@media print {
+
+    @page {
+
+        size: A4 landscape;
+
+        margin: 10mm;
+    }
+
+    body {
+        background: white;
+    }
+
+    .app {
+        padding: 0;
+    }
+
+    h1 {
+        font-size: 18px;
+
+        margin-bottom: 10px;
+    }
+
+    .toolbar,
+    .settings-panel,
+    .save-text {
+        display: none !important;
+    }
+
+    .table-container {
+        overflow: visible;
+
+        padding: 0;
+    }
+
+    table {
+        width: 100%;
+
+        min-width: 0;
+
+        table-layout: fixed;
+    }
+
+    th,
+    td {
+        border: 1px solid black;
+
+        color: black;
+
+        background: white !important;
+    }
+
+    .column-resizer,
+    .row-resizer {
+        display: none !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        page-break-inside: avoid;
+    }
 }

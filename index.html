@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,8 @@
     <title>রশিদ নোটস</title>
 
     <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 
 <body>
@@ -16,46 +19,116 @@
         <h1>📒 রশিদ নোটস</h1>
 
         <div class="toolbar">
+
             <button onclick="addRow()">＋ Row</button>
+
             <button onclick="addColumn()">＋ Column</button>
+
             <button onclick="deleteRow()">− Row</button>
+
             <button onclick="deleteColumn()">− Column</button>
+
+            <button onclick="downloadExcel()">📥 Excel Backup</button>
+
+            <button onclick="printTable()">🖨️ Print</button>
+
+            <button class="settings-button" onclick="toggleSettings()">
+                ⚙️ Settings
+            </button>
+
         </div>
+
+
+        <!-- SETTINGS PANEL -->
+
+        <div id="settingsPanel" class="settings-panel">
+
+            <div class="settings-title">
+                ⚙️ Table Settings
+            </div>
+
+            <label class="setting-option">
+
+                <input
+                    type="checkbox"
+                    id="resizeMode"
+                    onchange="toggleResizeMode()"
+                >
+
+                <span>
+                    Resize Columns & Rows
+                </span>
+
+            </label>
+
+            <p>
+                Resize Mode ON করলে table-এর
+                column ও row drag করে বড়/ছোট করা যাবে।
+            </p>
+
+            <button onclick="toggleSettings()">
+                Done
+            </button>
+
+        </div>
+
 
         <div class="table-container">
 
             <table id="notesTable">
 
                 <thead>
+
                     <tr>
-                        <th contenteditable="true">Column 1</th>
-                        <th contenteditable="true">Column 2</th>
-                        <th contenteditable="true">Column 3</th>
-                        <th contenteditable="true">Column 4</th>
+
+                        <th contenteditable="true">
+                            Column 1
+                        </th>
+
+                        <th contenteditable="true">
+                            Column 2
+                        </th>
+
+                        <th contenteditable="true">
+                            Column 3
+                        </th>
+
+                        <th contenteditable="true">
+                            Column 4
+                        </th>
+
                     </tr>
+
                 </thead>
+
 
                 <tbody>
 
                     <tr>
+
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
+
                     </tr>
 
                     <tr>
+
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
+
                     </tr>
 
                     <tr>
+
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
                         <td contenteditable="true"></td>
+
                     </tr>
 
                 </tbody>
@@ -64,11 +137,16 @@
 
         </div>
 
-        <p class="save-text">💾 লেখা automatically save হবে</p>
+
+        <p class="save-text">
+            💾 লেখা এবং table size automatically save হবে
+        </p>
 
     </div>
+
 
     <script src="app.js"></script>
 
 </body>
+
 </html>
