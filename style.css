@@ -50,7 +50,7 @@ button:hover {
 
 
 /* =========================
-   SETTINGS PANEL
+   SETTINGS
 ========================= */
 
 .settings-panel {
@@ -77,17 +77,13 @@ button:hover {
 
 .settings-title {
     font-size: 18px;
-
     font-weight: bold;
-
     margin-bottom: 15px;
 }
 
 .setting-option {
     display: flex;
-
     align-items: center;
-
     gap: 10px;
 
     font-size: 16px;
@@ -97,10 +93,7 @@ button:hover {
 
 .setting-option input {
     width: 20px;
-
     height: 20px;
-
-    cursor: pointer;
 }
 
 .settings-panel p {
@@ -128,6 +121,8 @@ button:hover {
     border-radius: 10px;
 
     padding: 5px;
+
+    -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -175,10 +170,10 @@ td:focus {
 }
 
 
-/* =========================
+/* ==================================================
    RESIZE HANDLES
-   DEFAULT = HIDDEN
-========================= */
+   NORMAL MODE = COMPLETELY HIDDEN
+================================================== */
 
 .column-resizer,
 .row-resizer {
@@ -186,110 +181,131 @@ td:focus {
 }
 
 
-/* =========================
+/* ==================================================
+   COLUMN HANDLE
    RESIZE MODE ON
-========================= */
+================================================== */
 
 .resize-mode .column-resizer {
-    display: block;
+
+    display: flex;
 
     position: absolute;
 
-    top: 0;
+    top: 2px;
 
-    right: -5px;
+    right: 2px;
 
-    width: 14px;
+    width: 22px;
 
-    height: 100%;
+    height: calc(100% - 4px);
 
-    background: #777;
+    align-items: center;
 
-    border-radius: 4px;
+    justify-content: center;
+
+    background: #555;
+
+    border-radius: 5px;
 
     cursor: col-resize;
 
-    z-index: 20;
+    z-index: 100;
 
     touch-action: none;
+
+    user-select: none;
+
+    -webkit-user-select: none;
 }
 
 .resize-mode .column-resizer::after {
 
     content: "↔";
 
-    position: absolute;
-
-    top: 50%;
-
-    left: 50%;
-
-    transform: translate(-50%, -50%);
-
     color: white;
 
-    font-size: 13px;
+    font-size: 15px;
 
     font-weight: bold;
+
+    line-height: 1;
 
     pointer-events: none;
 }
 
 
+/* যখন drag করবে */
+
+.resize-mode .column-resizer.active {
+
+    background: #007aff;
+
+}
+
+
+/* ==================================================
+   ROW HANDLE
+   RESIZE MODE ON
+================================================== */
+
 .resize-mode .row-resizer {
 
-    display: block;
+    display: flex;
 
     position: absolute;
 
     left: 50%;
 
-    bottom: -5px;
+    bottom: 2px;
 
     transform: translateX(-50%);
 
-    width: 60px;
+    width: 65px;
 
-    height: 14px;
+    height: 20px;
 
-    background: #777;
+    align-items: center;
+
+    justify-content: center;
+
+    background: #555;
 
     border-radius: 5px;
 
     cursor: row-resize;
 
-    z-index: 20;
+    z-index: 100;
 
     touch-action: none;
+
+    user-select: none;
+
+    -webkit-user-select: none;
 }
 
 .resize-mode .row-resizer::after {
 
     content: "↕";
 
-    position: absolute;
-
-    top: 50%;
-
-    left: 50%;
-
-    transform: translate(-50%, -50%);
-
     color: white;
 
-    font-size: 13px;
+    font-size: 15px;
 
     font-weight: bold;
+
+    line-height: 1;
 
     pointer-events: none;
 }
 
 
-/* Active */
+/* যখন drag করবে */
 
-.resize-mode .column-resizer.active,
 .resize-mode .row-resizer.active {
-    background: #007bff;
+
+    background: #007aff;
+
 }
 
 
@@ -339,28 +355,34 @@ td:focus {
         padding: 8px;
     }
 
+
+    /* iPhone-এ বড় handle */
+
     .resize-mode .column-resizer {
 
-        width: 20px;
+        width: 28px;
 
-        right: -10px;
+        right: 2px;
     }
 
     .resize-mode .column-resizer::after {
-        font-size: 15px;
+
+        font-size: 17px;
     }
+
 
     .resize-mode .row-resizer {
 
-        width: 70px;
+        width: 75px;
 
-        height: 20px;
+        height: 24px;
 
-        bottom: -10px;
+        bottom: 2px;
     }
 
     .resize-mode .row-resizer::after {
-        font-size: 15px;
+
+        font-size: 17px;
     }
 }
 
@@ -372,7 +394,6 @@ td:focus {
 @media print {
 
     @page {
-
         size: A4 landscape;
 
         margin: 10mm;
