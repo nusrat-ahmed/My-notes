@@ -3,149 +3,260 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>রশিদ নোটস</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
 
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js">
+    </script>
 </head>
+
 
 <body>
 
-    <div class="app">
+<div class="app">
 
-        <h1>📒 রশিদ নোটস</h1>
 
-        <div class="toolbar">
+    <!-- =========================
+         HEADER
+    ========================== -->
 
-            <button onclick="addRow()">＋ Row</button>
+    <h1>📒 রশিদ নোটস</h1>
 
-            <button onclick="addColumn()">＋ Column</button>
 
-            <button onclick="deleteRow()">− Row</button>
+    <!-- =========================
+         PAGES
+    ========================== -->
 
-            <button onclick="deleteColumn()">− Column</button>
+    <div class="pages-section">
 
-            <button onclick="downloadExcel()">📥 Excel Backup</button>
+        <div class="pages-header">
 
-            <button onclick="printTable()">🖨️ Print</button>
+            <strong>📚 My Pages</strong>
 
-            <button class="settings-button" onclick="toggleSettings()">
-                ⚙️ Settings
+            <button
+                onclick="createNewPage()"
+                class="new-page-button"
+            >
+                ＋ New Page
             </button>
 
         </div>
 
 
-        <!-- SETTINGS PANEL -->
-
-        <div id="settingsPanel" class="settings-panel">
-
-            <div class="settings-title">
-                ⚙️ Table Settings
-            </div>
-
-            <label class="setting-option">
-
-                <input
-                    type="checkbox"
-                    id="resizeMode"
-                    onchange="toggleResizeMode()"
-                >
-
-                <span>
-                    Resize Columns & Rows
-                </span>
-
-            </label>
-
-            <p>
-                Resize Mode ON করলে table-এর
-                column ও row drag করে বড়/ছোট করা যাবে।
-            </p>
-
-            <button onclick="toggleSettings()">
-                Done
-            </button>
-
-        </div>
-
-
-        <div class="table-container">
-
-            <table id="notesTable">
-
-                <thead>
-
-                    <tr>
-
-                        <th contenteditable="true">
-                            Column 1
-                        </th>
-
-                        <th contenteditable="true">
-                            Column 2
-                        </th>
-
-                        <th contenteditable="true">
-                            Column 3
-                        </th>
-
-                        <th contenteditable="true">
-                            Column 4
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                    <tr>
-
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-
-                    </tr>
-
-                    <tr>
-
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-
-                    </tr>
-
-                    <tr>
-
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-        <p class="save-text">
-            💾 লেখা এবং table size automatically save হবে
-        </p>
+        <div
+            id="pagesList"
+            class="pages-list"
+        ></div>
 
     </div>
 
 
-    <script src="app.js"></script>
+    <!-- =========================
+         TOOLBAR
+    ========================== -->
+
+    <div class="toolbar">
+
+        <button onclick="addRow()">
+            ＋ Row
+        </button>
+
+        <button onclick="addColumn()">
+            ＋ Column
+        </button>
+
+        <button onclick="deleteRow()">
+            − Row
+        </button>
+
+        <button onclick="deleteColumn()">
+            − Column
+        </button>
+
+        <button onclick="decreaseFontSize()">
+            A−
+        </button>
+
+        <button onclick="increaseFontSize()">
+            A+
+        </button>
+
+        <button onclick="downloadExcel()">
+            📥 Excel Backup
+        </button>
+
+        <button onclick="printTable()">
+            🖨️ Print A4
+        </button>
+
+        <button
+            onclick="toggleSettings()"
+            class="settings-button"
+        >
+            ⚙️ Settings
+        </button>
+
+    </div>
+
+
+    <!-- =========================
+         SETTINGS
+    ========================== -->
+
+    <div
+        id="settingsPanel"
+        class="settings-panel"
+    >
+
+        <div class="settings-title">
+            ⚙️ Table Settings
+        </div>
+
+
+        <label class="setting-option">
+
+            <input
+                type="checkbox"
+                id="resizeMode"
+                onchange="toggleResizeMode()"
+            >
+
+            <span>
+                Resize Columns & Rows
+            </span>
+
+        </label>
+
+
+        <div class="font-info">
+
+            🔠 Font Size:
+            <strong id="fontSizeDisplay">
+                16px
+            </strong>
+
+            <br>
+
+            প্রথমে কোনো cell select করে
+            A− / A+ চাপুন।
+
+        </div>
+
+
+        <button onclick="toggleSettings()">
+            Done
+        </button>
+
+    </div>
+
+
+    <!-- =========================
+         CURRENT PAGE TITLE
+    ========================== -->
+
+    <div class="current-page">
+
+        <input
+            id="pageTitle"
+            type="text"
+            placeholder="Page name"
+            oninput="changePageTitle()"
+        >
+
+    </div>
+
+
+    <!-- =========================
+         TABLE
+    ========================== -->
+
+    <div class="table-container">
+
+        <table id="notesTable">
+
+            <thead>
+
+                <tr>
+
+                    <th contenteditable="true">
+                        Column 1
+                    </th>
+
+                    <th contenteditable="true">
+                        Column 2
+                    </th>
+
+                    <th contenteditable="true">
+                        Column 3
+                    </th>
+
+                    <th contenteditable="true">
+                        Column 4
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                <tr>
+
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <p class="save-text">
+        💾 লেখা, font size, row/column size automatically save হবে
+    </p>
+
+
+</div>
+
+
+<script src="app.js"></script>
 
 </body>
 

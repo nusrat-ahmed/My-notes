@@ -2,20 +2,146 @@
     box-sizing: border-box;
 }
 
+
 body {
     margin: 0;
-    font-family: Arial, "Noto Sans Bengali", sans-serif;
+
+    font-family:
+        Arial,
+        "Noto Sans Bengali",
+        sans-serif;
+
     background: #f5f6f8;
 }
 
+
 .app {
     width: 100%;
+
     padding: 20px;
 }
 
+
+/* =========================
+   TITLE
+========================= */
+
 h1 {
     text-align: center;
-    margin-bottom: 20px;
+
+    margin: 0 0 20px 0;
+}
+
+
+/* =========================
+   PAGES
+========================= */
+
+.pages-section {
+
+    background: white;
+
+    border: 1px solid #ddd;
+
+    border-radius: 12px;
+
+    padding: 12px;
+
+    margin-bottom: 12px;
+}
+
+
+.pages-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 10px;
+}
+
+
+.new-page-button {
+
+    background: #1976d2;
+}
+
+
+.pages-list {
+
+    display: flex;
+
+    gap: 8px;
+
+    overflow-x: auto;
+
+    padding-bottom: 3px;
+}
+
+
+.page-item {
+
+    min-width: 150px;
+
+    max-width: 220px;
+
+    background: #f1f3f5;
+
+    border: 1px solid #ddd;
+
+    border-radius: 8px;
+
+    padding: 8px 10px;
+
+    cursor: pointer;
+
+    position: relative;
+}
+
+
+.page-item.active {
+
+    background: #e3f2fd;
+
+    border: 2px solid #1976d2;
+}
+
+
+.page-name {
+
+    font-weight: bold;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    padding-right: 20px;
+}
+
+
+.page-delete {
+
+    position: absolute;
+
+    right: 5px;
+
+    top: 5px;
+
+    border: none;
+
+    background: transparent;
+
+    color: #777;
+
+    font-size: 14px;
+
+    padding: 2px 5px;
 }
 
 
@@ -24,27 +150,43 @@ h1 {
 ========================= */
 
 .toolbar {
+
     display: flex;
-    gap: 10px;
+
+    gap: 8px;
+
     margin-bottom: 12px;
+
     flex-wrap: wrap;
 }
 
+
 button {
+
     border: none;
-    padding: 10px 16px;
+
+    padding: 10px 14px;
+
     border-radius: 8px;
+
     background: #222;
+
     color: white;
-    font-size: 15px;
+
+    font-size: 14px;
+
     cursor: pointer;
 }
 
+
 button:hover {
+
     opacity: 0.85;
 }
 
+
 .settings-button {
+
     background: #555;
 }
 
@@ -54,6 +196,7 @@ button:hover {
 ========================= */
 
 .settings-panel {
+
     display: none;
 
     background: white;
@@ -64,26 +207,37 @@ button:hover {
 
     padding: 16px;
 
-    margin-bottom: 15px;
+    margin-bottom: 12px;
 
-    max-width: 420px;
+    max-width: 450px;
 
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
+
 .settings-panel.show {
+
     display: block;
 }
 
+
 .settings-title {
+
     font-size: 18px;
+
     font-weight: bold;
+
     margin-bottom: 15px;
 }
 
+
 .setting-option {
+
     display: flex;
+
     align-items: center;
+
     gap: 10px;
 
     font-size: 16px;
@@ -91,19 +245,64 @@ button:hover {
     cursor: pointer;
 }
 
+
 .setting-option input {
+
     width: 20px;
+
     height: 20px;
 }
 
-.settings-panel p {
-    color: #666;
+
+.font-info {
+
+    background: #f5f5f5;
+
+    border-radius: 8px;
+
+    padding: 10px;
+
+    margin: 15px 0;
+
+    color: #555;
 
     font-size: 14px;
 
-    line-height: 1.5;
+    line-height: 1.6;
+}
 
-    margin: 12px 0;
+
+/* =========================
+   CURRENT PAGE
+========================= */
+
+.current-page {
+
+    margin-bottom: 10px;
+}
+
+
+#pageTitle {
+
+    width: 100%;
+
+    padding: 11px;
+
+    border: 1px solid #ccc;
+
+    border-radius: 8px;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    background: white;
+}
+
+
+#pageTitle:focus {
+
+    outline: 2px solid #1976d2;
 }
 
 
@@ -112,6 +311,7 @@ button:hover {
 ========================= */
 
 .table-container {
+
     width: 100%;
 
     overflow: auto;
@@ -125,7 +325,9 @@ button:hover {
     -webkit-overflow-scrolling: touch;
 }
 
+
 table {
+
     border-collapse: collapse;
 
     width: max-content;
@@ -135,8 +337,10 @@ table {
     table-layout: fixed;
 }
 
+
 th,
 td {
+
     position: relative;
 
     border: 1px solid #ccc;
@@ -152,39 +356,44 @@ td {
     vertical-align: middle;
 
     overflow-wrap: break-word;
+
+    font-size: 16px;
 }
 
+
 th {
+
     background: #eeeeee;
 
     font-weight: bold;
 }
 
+
 td {
+
     background: white;
 }
 
+
 th:focus,
 td:focus {
+
     outline: 2px solid #555;
 }
 
 
-/* ==================================================
+/* =========================
    RESIZE HANDLES
-   NORMAL MODE = COMPLETELY HIDDEN
-================================================== */
+========================= */
 
 .column-resizer,
 .row-resizer {
+
     display: none;
 }
 
 
-/* ==================================================
-   COLUMN HANDLE
-   RESIZE MODE ON
-================================================== */
+/* RESIZE MODE ON */
 
 .resize-mode .column-resizer {
 
@@ -196,7 +405,7 @@ td:focus {
 
     right: 2px;
 
-    width: 22px;
+    width: 28px;
 
     height: calc(100% - 4px);
 
@@ -215,9 +424,8 @@ td:focus {
     touch-action: none;
 
     user-select: none;
-
-    -webkit-user-select: none;
 }
+
 
 .resize-mode .column-resizer::after {
 
@@ -225,29 +433,13 @@ td:focus {
 
     color: white;
 
-    font-size: 15px;
+    font-size: 17px;
 
     font-weight: bold;
-
-    line-height: 1;
 
     pointer-events: none;
 }
 
-
-/* যখন drag করবে */
-
-.resize-mode .column-resizer.active {
-
-    background: #007aff;
-
-}
-
-
-/* ==================================================
-   ROW HANDLE
-   RESIZE MODE ON
-================================================== */
 
 .resize-mode .row-resizer {
 
@@ -261,9 +453,9 @@ td:focus {
 
     transform: translateX(-50%);
 
-    width: 65px;
+    width: 75px;
 
-    height: 20px;
+    height: 24px;
 
     align-items: center;
 
@@ -280,9 +472,8 @@ td:focus {
     touch-action: none;
 
     user-select: none;
-
-    -webkit-user-select: none;
 }
+
 
 .resize-mode .row-resizer::after {
 
@@ -290,22 +481,18 @@ td:focus {
 
     color: white;
 
-    font-size: 15px;
+    font-size: 17px;
 
     font-weight: bold;
-
-    line-height: 1;
 
     pointer-events: none;
 }
 
 
-/* যখন drag করবে */
-
+.resize-mode .column-resizer.active,
 .resize-mode .row-resizer.active {
 
-    background: #007aff;
-
+    background: #1976d2;
 }
 
 
@@ -314,6 +501,7 @@ td:focus {
 ========================= */
 
 .save-text {
+
     text-align: center;
 
     color: #666;
@@ -329,103 +517,128 @@ td:focus {
 @media (max-width: 600px) {
 
     .app {
+
         padding: 10px;
     }
 
+
     h1 {
+
         font-size: 22px;
     }
 
+
     .toolbar {
+
         gap: 6px;
     }
 
+
     button {
+
         padding: 9px 11px;
 
         font-size: 13px;
     }
 
+
+    .pages-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+
+    .page-item {
+
+        min-width: 140px;
+    }
+
+
     th,
     td {
+
         min-width: 90px;
 
         height: 45px;
 
         padding: 8px;
     }
-
-
-    /* iPhone-এ বড় handle */
-
-    .resize-mode .column-resizer {
-
-        width: 28px;
-
-        right: 2px;
-    }
-
-    .resize-mode .column-resizer::after {
-
-        font-size: 17px;
-    }
-
-
-    .resize-mode .row-resizer {
-
-        width: 75px;
-
-        height: 24px;
-
-        bottom: 2px;
-    }
-
-    .resize-mode .row-resizer::after {
-
-        font-size: 17px;
-    }
 }
 
 
 /* =========================
-   PRINT
+   PRINT A4
 ========================= */
 
 @media print {
 
     @page {
+
         size: A4 landscape;
 
         margin: 10mm;
     }
 
+
     body {
+
         background: white;
     }
 
+
     .app {
+
         padding: 0;
     }
 
+
     h1 {
+
         font-size: 18px;
 
-        margin-bottom: 10px;
+        margin-bottom: 8px;
     }
 
+
+    .pages-section,
     .toolbar,
     .settings-panel,
     .save-text {
+
         display: none !important;
     }
 
+
+    .current-page {
+
+        margin-bottom: 8px;
+    }
+
+
+    #pageTitle {
+
+        border: none;
+
+        padding: 0;
+
+        font-size: 18px;
+
+        background: white;
+    }
+
+
     .table-container {
+
         overflow: visible;
 
         padding: 0;
     }
 
+
     table {
+
         width: 100%;
 
         min-width: 0;
@@ -433,8 +646,10 @@ td:focus {
         table-layout: fixed;
     }
 
+
     th,
     td {
+
         border: 1px solid black;
 
         color: black;
@@ -442,16 +657,22 @@ td:focus {
         background: white !important;
     }
 
+
     .column-resizer,
     .row-resizer {
+
         display: none !important;
     }
 
+
     thead {
+
         display: table-header-group;
     }
 
+
     tr {
+
         page-break-inside: avoid;
     }
 }
