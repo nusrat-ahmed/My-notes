@@ -13,13 +13,21 @@ const settingsPanel =
 const resizeCheckbox =
     document.getElementById("resizeMode");
 
-const fontSizeDisplay =
-    document.getElementById("fontSizeDisplay");
+const pageFontSize =
+    document.getElementById("pageFontSize");
+
+const columnWidthSelect =
+    document.getElementById("columnWidthSelect");
+
+const rowHeightSelect =
+    document.getElementById("rowHeightSelect");
 
 
 let pages = [];
 
 let currentPageId = null;
+
+let selectedCell = null;
 
 
 /* =========================================
@@ -36,7 +44,7 @@ function createId() {
 
 
 /* =========================================
-   CLEAN TABLE BEFORE SAVE
+   CLEAN TABLE HTML
 ========================================= */
 
 function getCleanTableHTML() {
@@ -56,12 +64,25 @@ function getCleanTableHTML() {
         });
 
 
+    clone
+        .querySelectorAll(
+            ".cell-selected"
+        )
+        .forEach(cell => {
+
+            cell.classList.remove(
+                "cell-selected"
+            );
+
+        });
+
+
     return clone.innerHTML;
 }
 
 
 /* =========================================
-   CREATE FIRST PAGE
+   DEFAULT PAGE
 ========================================= */
 
 function createDefaultPage() {
@@ -73,7 +94,13 @@ function createDefaultPage() {
         title: "Page 1",
 
         tableHTML:
-            getCleanTableHTML()
+            getCleanTableHTML(),
+
+        fontSize: 16,
+
+        columnWidth: 120,
+
+        rowHeight: 45
 
     };
 }
@@ -98,12 +125,16 @@ function loadPages() {
             pages =
                 JSON.parse(savedPages);
 
-            if (!Array.isArray(pages) ||
-                pages.length === 0) {
+
+            if (
+                !Array.isArray(pages) ||
+                pages.length === 0
+            ) {
 
                 pages = [
                     createDefaultPage()
                 ];
+
             }
 
         } catch (error) {
@@ -111,14 +142,10 @@ function loadPages() {
             pages = [
                 createDefaultPage()
             ];
+
         }
 
     } else {
-
-        /*
-           পুরোনো app-এর data থাকলে
-           সেটাকে Page 1 বানানো হবে
-        */
 
         const oldTable =
             localStorage.getItem(
@@ -131,10 +158,6 @@ function loadPages() {
             table.innerHTML =
                 oldTable;
 
-
-            /*
-               পুরোনো resize handles remove
-            */
 
             table
                 .querySelectorAll(
@@ -154,7 +177,13 @@ function loadPages() {
                     title: "Page 1",
 
                     tableHTML:
-                        getCleanTableHTML()
+                        getCleanTableHTML(),
+
+                    fontSize: 16,
+
+                    columnWidth: 120,
+
+                    rowHeight: 45
 
                 }
 
@@ -165,11 +194,35 @@ function loadPages() {
             pages = [
                 createDefaultPage()
             ];
+
+        }
+
+    }
+
+
+    pages.forEach(page => {
+
+        if (!page.fontSize) {
+
+            page.fontSize = 16;
+
         }
 
 
-        savePages();
-    }
+        if (!page.columnWidth) {
+
+            page.columnWidth = 120;
+
+        }
+
+
+        if (!page.rowHeight) {
+
+            page.rowHeight = 45;
+
+        }
+
+    });
 
 
     currentPageId =
@@ -189,8 +242,11 @@ function loadPages() {
 
         currentPageId =
             pages[0].id;
+
     }
 
+
+    savePages();
 
     renderPages();
 
@@ -209,9 +265,23 @@ function savePages() {
         JSON.stringify(pages)
     );
 
+
     localStorage.setItem(
         "rashidCurrentPage",
         currentPageId
+    );
+}
+
+
+/* =========================================
+   GET CURRENT PAGE
+========================================= */
+
+function getCurrentPage() {
+
+    return pages.find(
+        page =>
+            page.id === currentPageId
     );
 }
 
@@ -223,10 +293,7 @@ function savePages() {
 function saveCurrentPage() {
 
     const page =
-        pages.find(
-            p =>
-                p.id === currentPageId
-        );
+        getCurrentPage();
 
 
     if (!page) return;
@@ -252,10 +319,7 @@ function saveCurrentPage() {
 function loadCurrentPage() {
 
     const page =
-        pages.find(
-            p =>
-                p.id === currentPageId
-        );
+        getCurrentPage();
 
 
     if (!page) return;
@@ -269,16 +333,64 @@ function loadCurrentPage() {
         page.title;
 
 
+    if (!page.fontSize) {
+
+        page.fontSize = 16;
+    }
+
+
+    if (!page.columnWidth) {
+
+        page.columnWidth = 120;
+    }
+
+
+    if (!page.rowHeight) {
+
+        page.rowHeight = 45;
+    }
+
+
+    applyPageFontSize(
+        page.fontSize
+    );
+
+
+    applyColumnWidth(
+        page.columnWidth
+    );
+
+
+    applyRowHeight(
+        page.rowHeight
+    );
+
+
+    pageFontSize.value =
+        String(page.fontSize);
+
+
+    columnWidthSelect.value =
+        String(page.columnWidth);
+
+
+    rowHeightSelect.value =
+        String(page.rowHeight);
+
+
+    selectedCell = null;
+
+
     setupResizeHandles();
 
-    updateFontSizeDisplay();
-
     renderPages();
+
+    updateBoldButton();
 }
 
 
 /* =========================================
-   RENDER PAGE LIST
+   RENDER PAGES
 ========================================= */
 
 function renderPages() {
@@ -289,7 +401,9 @@ function renderPages() {
     pages.forEach(page => {
 
         const item =
-            document.createElement("div");
+            document.createElement(
+                "div"
+            );
 
 
         item.className =
@@ -303,31 +417,44 @@ function renderPages() {
             item.classList.add(
                 "active"
             );
+
         }
 
 
         const name =
-            document.createElement("div");
+            document.createElement(
+                "div"
+            );
+
 
         name.className =
             "page-name";
+
 
         name.textContent =
             "📄 " + page.title;
 
 
         const deleteButton =
-            document.createElement("button");
+            document.createElement(
+                "button"
+            );
+
 
         deleteButton.className =
             "page-delete";
+
 
         deleteButton.textContent =
             "×";
 
 
+        deleteButton.title =
+            "Delete Page";
+
+
         deleteButton.onclick =
-            function (event) {
+            function(event) {
 
                 event.stopPropagation();
 
@@ -338,11 +465,13 @@ function renderPages() {
 
         item.appendChild(name);
 
-        item.appendChild(deleteButton);
+        item.appendChild(
+            deleteButton
+        );
 
 
         item.onclick =
-            function () {
+            function() {
 
                 switchPage(page.id);
 
@@ -361,7 +490,10 @@ function renderPages() {
 
 function switchPage(pageId) {
 
-    if (pageId === currentPageId) {
+    if (
+        pageId === currentPageId
+    ) {
+
         return;
     }
 
@@ -380,7 +512,7 @@ function switchPage(pageId) {
 
 
 /* =========================================
-   NEW PAGE
+   CREATE NEW PAGE
 ========================================= */
 
 function createNewPage() {
@@ -397,7 +529,13 @@ function createNewPage() {
             (pages.length + 1),
 
         tableHTML:
-            createEmptyTableHTML()
+            createEmptyTableHTML(),
+
+        fontSize: 16,
+
+        columnWidth: 120,
+
+        rowHeight: 45
 
     };
 
@@ -458,6 +596,7 @@ function createEmptyTableHTML() {
 
             </tr>
 
+
             <tr>
 
                 <td contenteditable="true"></td>
@@ -466,6 +605,7 @@ function createEmptyTableHTML() {
                 <td contenteditable="true"></td>
 
             </tr>
+
 
             <tr>
 
@@ -487,7 +627,9 @@ function createEmptyTableHTML() {
 
 function deletePage(pageId) {
 
-    if (pages.length <= 1) {
+    if (
+        pages.length <= 1
+    ) {
 
         alert(
             "কমপক্ষে ১টি Page রাখতে হবে।"
@@ -499,8 +641,12 @@ function deletePage(pageId) {
 
     const page =
         pages.find(
-            p => p.id === pageId
+            p =>
+                p.id === pageId
         );
+
+
+    if (!page) return;
 
 
     const confirmDelete =
@@ -510,6 +656,7 @@ function deletePage(pageId) {
 
 
     if (!confirmDelete) {
+
         return;
     }
 
@@ -521,10 +668,15 @@ function deletePage(pageId) {
         );
 
 
-    if (pageId === currentPageId) {
+    if (
+        pageId === currentPageId
+    ) {
 
         currentPageId =
-            pages[pages.length - 1].id;
+            pages[
+                pages.length - 1
+            ].id;
+
     }
 
 
@@ -535,16 +687,13 @@ function deletePage(pageId) {
 
 
 /* =========================================
-   CHANGE PAGE TITLE
+   PAGE TITLE
 ========================================= */
 
 function changePageTitle() {
 
     const page =
-        pages.find(
-            p =>
-                p.id === currentPageId
-        );
+        getCurrentPage();
 
 
     if (!page) return;
@@ -568,7 +717,9 @@ function changePageTitle() {
 function addRow() {
 
     const tbody =
-        table.querySelector("tbody");
+        table.querySelector(
+            "tbody"
+        );
 
 
     const columnCount =
@@ -577,8 +728,21 @@ function addRow() {
         ).length;
 
 
+    const page =
+        getCurrentPage();
+
+
+    if (!page) return;
+
+
     const row =
-        document.createElement("tr");
+        document.createElement(
+            "tr"
+        );
+
+
+    row.style.height =
+        page.rowHeight + "px";
 
 
     for (
@@ -588,14 +752,33 @@ function addRow() {
     ) {
 
         const cell =
-            document.createElement("td");
+            document.createElement(
+                "td"
+            );
 
 
         cell.contentEditable =
             "true";
 
 
+        cell.style.height =
+            page.rowHeight + "px";
+
+
+        cell.style.width =
+            page.columnWidth + "px";
+
+
+        cell.style.minWidth =
+            page.columnWidth + "px";
+
+
+        cell.style.fontSize =
+            page.fontSize + "px";
+
+
         row.appendChild(cell);
+
     }
 
 
@@ -620,8 +803,17 @@ function addColumn() {
         );
 
 
+    const page =
+        getCurrentPage();
+
+
+    if (!page) return;
+
+
     const newHeader =
-        document.createElement("th");
+        document.createElement(
+            "th"
+        );
 
 
     newHeader.contentEditable =
@@ -630,6 +822,18 @@ function addColumn() {
 
     newHeader.innerText =
         "New Column";
+
+
+    newHeader.style.width =
+        page.columnWidth + "px";
+
+
+    newHeader.style.minWidth =
+        page.columnWidth + "px";
+
+
+    newHeader.style.fontSize =
+        page.fontSize + "px";
 
 
     headerRow.appendChild(
@@ -646,11 +850,29 @@ function addColumn() {
     rows.forEach(row => {
 
         const cell =
-            document.createElement("td");
+            document.createElement(
+                "td"
+            );
 
 
         cell.contentEditable =
             "true";
+
+
+        cell.style.width =
+            page.columnWidth + "px";
+
+
+        cell.style.minWidth =
+            page.columnWidth + "px";
+
+
+        cell.style.height =
+            page.rowHeight + "px";
+
+
+        cell.style.fontSize =
+            page.fontSize + "px";
 
 
         row.appendChild(cell);
@@ -676,22 +898,26 @@ function deleteRow() {
         );
 
 
-    if (tbody.rows.length > 1) {
-
-        tbody.deleteRow(
-            tbody.rows.length - 1
-        );
-
-        setupResizeHandles();
-
-        saveCurrentPage();
-
-    } else {
+    if (
+        tbody.rows.length <= 1
+    ) {
 
         alert(
             "কমপক্ষে ১টি Row রাখতে হবে।"
         );
+
+        return;
     }
+
+
+    tbody.deleteRow(
+        tbody.rows.length - 1
+    );
+
+
+    setupResizeHandles();
+
+    saveCurrentPage();
 }
 
 
@@ -711,38 +937,462 @@ function deleteColumn() {
         headerRow.cells.length;
 
 
-    if (columnCount > 1) {
+    if (
+        columnCount <= 1
+    ) {
 
-        headerRow.deleteCell(
-            columnCount - 1
+        alert(
+            "কমপক্ষে ১টি Column রাখতে হবে।"
+        );
+
+        return;
+    }
+
+
+    headerRow.deleteCell(
+        columnCount - 1
+    );
+
+
+    const rows =
+        table.querySelectorAll(
+            "tbody tr"
         );
 
 
-        const rows =
-            table.querySelectorAll(
-                "tbody tr"
-            );
+    rows.forEach(row => {
+
+        row.deleteCell(
+            columnCount - 1
+        );
+
+    });
 
 
-        rows.forEach(row => {
+    setupResizeHandles();
 
-            row.deleteCell(
-                columnCount - 1
+    saveCurrentPage();
+}
+
+
+/* =========================================
+   COLUMN WIDTH
+========================================= */
+
+function changeColumnWidth() {
+
+    const width =
+        parseInt(
+            columnWidthSelect.value
+        );
+
+
+    if (isNaN(width)) {
+
+        return;
+    }
+
+
+    const page =
+        getCurrentPage();
+
+
+    if (!page) return;
+
+
+    page.columnWidth =
+        width;
+
+
+    applyColumnWidth(width);
+
+    setupResizeHandles();
+
+    saveCurrentPage();
+}
+
+
+/* =========================================
+   APPLY COLUMN WIDTH
+========================================= */
+
+function applyColumnWidth(width) {
+
+    const cells =
+        table.querySelectorAll(
+            "th, td"
+        );
+
+
+    cells.forEach(cell => {
+
+        cell.style.width =
+            width + "px";
+
+
+        cell.style.minWidth =
+            width + "px";
+
+    });
+}
+
+
+/* =========================================
+   ROW HEIGHT
+========================================= */
+
+function changeRowHeight() {
+
+    const height =
+        parseInt(
+            rowHeightSelect.value
+        );
+
+
+    if (isNaN(height)) {
+
+        return;
+    }
+
+
+    const page =
+        getCurrentPage();
+
+
+    if (!page) return;
+
+
+    page.rowHeight =
+        height;
+
+
+    applyRowHeight(height);
+
+    setupResizeHandles();
+
+    saveCurrentPage();
+}
+
+
+/* =========================================
+   APPLY ROW HEIGHT
+========================================= */
+
+function applyRowHeight(height) {
+
+    const rows =
+        table.querySelectorAll(
+            "tr"
+        );
+
+
+    rows.forEach(row => {
+
+        row.style.height =
+            height + "px";
+
+
+        Array.from(
+            row.cells
+        ).forEach(cell => {
+
+            cell.style.height =
+                height + "px";
+
+        });
+
+    });
+}
+
+
+/* =========================================
+   PAGE FONT
+========================================= */
+
+function changePageFontSize() {
+
+    const size =
+        parseInt(
+            pageFontSize.value
+        );
+
+
+    if (isNaN(size)) {
+
+        return;
+    }
+
+
+    const page =
+        getCurrentPage();
+
+
+    if (!page) return;
+
+
+    page.fontSize =
+        size;
+
+
+    applyPageFontSize(size);
+
+    saveCurrentPage();
+}
+
+
+/* =========================================
+   APPLY PAGE FONT
+========================================= */
+
+function applyPageFontSize(size) {
+
+    const cells =
+        table.querySelectorAll(
+            "th, td"
+        );
+
+
+    cells.forEach(cell => {
+
+        cell.style.fontSize =
+            size + "px";
+
+    });
+
+
+    pageFontSize.value =
+        String(size);
+}
+
+
+/* =========================================
+   SELECT CELL
+========================================= */
+
+function selectCell(cell) {
+
+    if (!cell) return;
+
+
+    table
+        .querySelectorAll(
+            ".cell-selected"
+        )
+        .forEach(item => {
+
+            item.classList.remove(
+                "cell-selected"
             );
 
         });
 
 
-        setupResizeHandles();
+    selectedCell =
+        cell;
 
-        saveCurrentPage();
+
+    cell.classList.add(
+        "cell-selected"
+    );
+
+
+    updateBoldButton();
+}
+
+
+/* =========================================
+   CELL CLICK
+========================================= */
+
+table.addEventListener(
+    "pointerdown",
+    function(event) {
+
+        const cell =
+            event.target.closest(
+                "td, th"
+            );
+
+
+        if (!cell) return;
+
+
+        if (
+            event.target.classList.contains(
+                "column-resizer"
+            ) ||
+            event.target.classList.contains(
+                "row-resizer"
+            )
+        ) {
+
+            return;
+        }
+
+
+        selectCell(cell);
+
+    }
+);
+
+
+/* =========================================
+   BOLD
+========================================= */
+
+function toggleBold() {
+
+    if (!selectedCell) {
+
+        alert(
+            "প্রথমে যে cell-এর লেখা Bold করতে চান, সেই cell-এ click/tap করুন।"
+        );
+
+        return;
+    }
+
+
+    const current =
+        window.getComputedStyle(
+            selectedCell
+        ).fontWeight;
+
+
+    if (
+        current === "700" ||
+        current === "bold"
+    ) {
+
+        selectedCell.style.fontWeight =
+            "normal";
 
     } else {
 
-        alert(
-            "কমপক্ষে ১টি Column রাখতে হবে।"
-        );
+        selectedCell.style.fontWeight =
+            "bold";
+
     }
+
+
+    updateBoldButton();
+
+    saveCurrentPage();
+}
+
+
+/* =========================================
+   BOLD BUTTON
+========================================= */
+
+function updateBoldButton() {
+
+    const boldButton =
+        document.querySelector(
+            ".bold-button"
+        );
+
+
+    if (!boldButton) return;
+
+
+    if (!selectedCell) {
+
+        boldButton.classList.remove(
+            "active"
+        );
+
+        return;
+    }
+
+
+    const weight =
+        window.getComputedStyle(
+            selectedCell
+        ).fontWeight;
+
+
+    if (
+        weight === "700" ||
+        weight === "bold"
+    ) {
+
+        boldButton.classList.add(
+            "active"
+        );
+
+    } else {
+
+        boldButton.classList.remove(
+            "active"
+        );
+
+    }
+}
+
+
+/* =========================================
+   A+ / A-
+========================================= */
+
+function changeFontSize(amount) {
+
+    if (!selectedCell) {
+
+        alert(
+            "প্রথমে যে cell-এর লেখা বড়/ছোট করতে চান, সেই cell-এ click/tap করুন।"
+        );
+
+        return;
+    }
+
+
+    let currentSize =
+        parseInt(
+            window.getComputedStyle(
+                selectedCell
+            ).fontSize
+        );
+
+
+    if (isNaN(currentSize)) {
+
+        currentSize = 16;
+    }
+
+
+    let newSize =
+        currentSize + amount;
+
+
+    if (newSize < 8) {
+
+        newSize = 8;
+    }
+
+
+    if (newSize > 72) {
+
+        newSize = 72;
+    }
+
+
+    selectedCell.style.fontSize =
+        newSize + "px";
+
+
+    saveCurrentPage();
+}
+
+
+function decreaseFontSize() {
+
+    changeFontSize(-2);
+}
+
+
+function increaseFontSize() {
+
+    changeFontSize(2);
 }
 
 
@@ -779,6 +1429,7 @@ function toggleResizeMode() {
         document.body.classList.remove(
             "resize-mode"
         );
+
     }
 
 
@@ -790,230 +1441,21 @@ function toggleResizeMode() {
 
 
 /* =========================================
-   FONT SIZE
-========================================= */
-
-function getSelectedCell() {
-
-    const selection =
-        window.getSelection();
-
-
-    if (!selection ||
-        selection.rangeCount === 0) {
-
-        return null;
-    }
-
-
-    let element =
-        selection.anchorNode;
-
-
-    if (!element) {
-        return null;
-    }
-
-
-    if (
-        element.nodeType ===
-        Node.TEXT_NODE
-    ) {
-
-        element =
-            element.parentElement;
-    }
-
-
-    const cell =
-        element.closest(
-            "td, th"
-        );
-
-
-    if (
-        cell &&
-        table.contains(cell)
-    ) {
-
-        return cell;
-    }
-
-
-    return null;
-}
-
-
-/* =========================================
-   CHANGE FONT SIZE
-========================================= */
-
-function changeFontSize(amount) {
-
-    const cell =
-        getSelectedCell();
-
-
-    if (!cell) {
-
-        alert(
-            "প্রথমে যে cell-এর লেখা বড়/ছোট করতে চান, সেই cell-এ tap/click করুন।"
-        );
-
-        return;
-    }
-
-
-    let currentSize =
-        parseInt(
-            window.getComputedStyle(
-                cell
-            ).fontSize
-        );
-
-
-    if (isNaN(currentSize)) {
-
-        currentSize = 16;
-    }
-
-
-    let newSize =
-        currentSize + amount;
-
-
-    if (newSize < 10) {
-
-        newSize = 10;
-    }
-
-
-    if (newSize > 48) {
-
-        newSize = 48;
-    }
-
-
-    cell.style.fontSize =
-        newSize + "px";
-
-
-    updateFontSizeDisplay();
-
-    saveCurrentPage();
-}
-
-
-/* =========================================
-   FONT SMALL
-========================================= */
-
-function decreaseFontSize() {
-
-    changeFontSize(-2);
-}
-
-
-/* =========================================
-   FONT BIG
-========================================= */
-
-function increaseFontSize() {
-
-    changeFontSize(2);
-}
-
-
-/* =========================================
-   FONT DISPLAY
-========================================= */
-
-function updateFontSizeDisplay() {
-
-    const cell =
-        getSelectedCell();
-
-
-    if (!cell) {
-
-        fontSizeDisplay.textContent =
-            "—";
-
-        return;
-    }
-
-
-    const size =
-        window.getComputedStyle(
-            cell
-        ).fontSize;
-
-
-    fontSizeDisplay.textContent =
-        size;
-}
-
-
-/* =========================================
-   CELL SELECTION
-========================================= */
-
-table.addEventListener(
-    "click",
-    function (event) {
-
-        const cell =
-            event.target.closest(
-                "td, th"
-            );
-
-
-        if (!cell) return;
-
-
-        updateFontSizeDisplay();
-    }
-);
-
-
-/* =========================================
-   AUTO SAVE
-========================================= */
-
-table.addEventListener(
-    "input",
-    function () {
-
-        saveCurrentPage();
-
-    }
-);
-
-
-/* =========================================
    RESIZE HANDLES
 ========================================= */
 
 function setupResizeHandles() {
 
-
-    /*
-       Remove old handles
-    */
-
     table
         .querySelectorAll(
             ".column-resizer, .row-resizer"
         )
-        .forEach(
-            handle =>
-                handle.remove()
+        .forEach(handle =>
+            handle.remove()
         );
 
 
-    /* =========================
-       COLUMN
-    ========================== */
+    /* COLUMN RESIZER */
 
     const headers =
         table.querySelectorAll(
@@ -1046,7 +1488,7 @@ function setupResizeHandles() {
 
             handle.addEventListener(
                 "pointerdown",
-                function (event) {
+                function(event) {
 
                     event.preventDefault();
 
@@ -1070,13 +1512,14 @@ function setupResizeHandles() {
                     startWidth =
                         header.getBoundingClientRect()
                             .width;
+
                 }
             );
 
 
             handle.addEventListener(
                 "pointermove",
-                function (event) {
+                function(event) {
 
                     if (
                         !handle.hasPointerCapture(
@@ -1098,43 +1541,42 @@ function setupResizeHandles() {
                         difference;
 
 
-                    if (newWidth < 80) {
+                    if (
+                        newWidth < 60
+                    ) {
 
-                        newWidth = 80;
+                        newWidth = 60;
                     }
 
 
-                    header.style.width =
-                        newWidth + "px";
+                    const page =
+                        getCurrentPage();
 
 
-                    header.style.minWidth =
-                        newWidth + "px";
+                    if (page) {
+
+                        page.columnWidth =
+                            Math.round(
+                                newWidth
+                            );
+
+                    }
 
 
-                    const rows =
+                    const cells =
                         table.querySelectorAll(
-                            "tbody tr"
+                            `tr > *:nth-child(${columnIndex + 1})`
                         );
 
 
-                    rows.forEach(row => {
+                    cells.forEach(cell => {
 
-                        const cell =
-                            row.cells[
-                                columnIndex
-                            ];
+                        cell.style.width =
+                            newWidth + "px";
 
 
-                        if (cell) {
-
-                            cell.style.width =
-                                newWidth + "px";
-
-
-                            cell.style.minWidth =
-                                newWidth + "px";
-                        }
+                        cell.style.minWidth =
+                            newWidth + "px";
 
                     });
 
@@ -1144,7 +1586,7 @@ function setupResizeHandles() {
 
             handle.addEventListener(
                 "pointerup",
-                function (event) {
+                function(event) {
 
                     handle.classList.remove(
                         "active"
@@ -1160,10 +1602,47 @@ function setupResizeHandles() {
                         handle.releasePointerCapture(
                             event.pointerId
                         );
+
+                    }
+
+
+                    const page =
+                        getCurrentPage();
+
+
+                    if (page) {
+
+                        const option =
+                            Array.from(
+                                columnWidthSelect.options
+                            ).find(
+                                item =>
+                                    parseInt(
+                                        item.value
+                                    ) ===
+                                    Math.round(
+                                        page.columnWidth
+                                    )
+                            );
+
+
+                        if (option) {
+
+                            columnWidthSelect.value =
+                                option.value;
+
+                        } else {
+
+                            columnWidthSelect.value =
+                                "";
+
+                        }
+
                     }
 
 
                     saveCurrentPage();
+
                 }
             );
 
@@ -1171,9 +1650,7 @@ function setupResizeHandles() {
     );
 
 
-    /* =========================
-       ROW
-    ========================== */
+    /* ROW RESIZER */
 
     const rows =
         table.querySelectorAll(
@@ -1212,7 +1689,7 @@ function setupResizeHandles() {
 
         handle.addEventListener(
             "pointerdown",
-            function (event) {
+            function(event) {
 
                 event.preventDefault();
 
@@ -1236,13 +1713,14 @@ function setupResizeHandles() {
                 startHeight =
                     row.getBoundingClientRect()
                         .height;
+
             }
         );
 
 
         handle.addEventListener(
             "pointermove",
-            function (event) {
+            function(event) {
 
                 if (
                     !handle.hasPointerCapture(
@@ -1264,14 +1742,26 @@ function setupResizeHandles() {
                     difference;
 
 
-                if (newHeight < 45) {
+                if (
+                    newHeight < 35
+                ) {
 
-                    newHeight = 45;
+                    newHeight = 35;
                 }
 
 
-                row.style.height =
-                    newHeight + "px";
+                const page =
+                    getCurrentPage();
+
+
+                if (page) {
+
+                    page.rowHeight =
+                        Math.round(
+                            newHeight
+                        );
+
+                }
 
 
                 Array.from(
@@ -1289,7 +1779,7 @@ function setupResizeHandles() {
 
         handle.addEventListener(
             "pointerup",
-            function (event) {
+            function(event) {
 
                 handle.classList.remove(
                     "active"
@@ -1305,10 +1795,47 @@ function setupResizeHandles() {
                     handle.releasePointerCapture(
                         event.pointerId
                     );
+
+                }
+
+
+                const page =
+                    getCurrentPage();
+
+
+                if (page) {
+
+                    const option =
+                        Array.from(
+                            rowHeightSelect.options
+                        ).find(
+                            item =>
+                                parseInt(
+                                    item.value
+                                ) ===
+                                Math.round(
+                                    page.rowHeight
+                                )
+                        );
+
+
+                    if (option) {
+
+                        rowHeightSelect.value =
+                            option.value;
+
+                    } else {
+
+                        rowHeightSelect.value =
+                            "";
+
+                    }
+
                 }
 
 
                 saveCurrentPage();
+
             }
         );
 
@@ -1317,7 +1844,21 @@ function setupResizeHandles() {
 
 
 /* =========================================
-   EXCEL BACKUP
+   AUTO SAVE
+========================================= */
+
+table.addEventListener(
+    "input",
+    function() {
+
+        saveCurrentPage();
+
+    }
+);
+
+
+/* =========================================
+   EXCEL
 ========================================= */
 
 function downloadExcel() {
@@ -1347,8 +1888,13 @@ function downloadExcel() {
     XLSX.utils.book_append_sheet(
         workbook,
         worksheet,
-        pageTitle.value ||
+        (
+            pageTitle.value ||
             "Rashid Notes"
+        ).substring(
+            0,
+            31
+        )
     );
 
 
@@ -1359,8 +1905,10 @@ function downloadExcel() {
 
 
     const safeTitle =
-        (pageTitle.value ||
-            "Rashid_Notes")
+        (
+            pageTitle.value ||
+            "Rashid_Notes"
+        )
             .replace(
                 /[\\/:*?"<>|]/g,
                 "_"
@@ -1375,7 +1923,7 @@ function downloadExcel() {
 
 
 /* =========================================
-   PRINT CURRENT PAGE
+   PRINT
 ========================================= */
 
 function printTable() {
@@ -1412,7 +1960,9 @@ function startApp() {
         document.body.classList.add(
             "resize-mode"
         );
+
     }
+
 }
 
 

@@ -2,6 +2,7 @@
 <html lang="bn">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta
@@ -19,6 +20,7 @@
     <script
         src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js">
     </script>
+
 </head>
 
 
@@ -27,22 +29,28 @@
 <div class="app">
 
 
-    <!-- =========================
-         HEADER
-    ========================== -->
+    <!-- HEADER -->
 
-    <h1>📒 রশিদ নোটস</h1>
+    <div class="app-header">
+
+        <h1>📒 রশিদ নোটস</h1>
+
+        <p class="subtitle">
+            সহজে হিসাব লিখুন, সংরক্ষণ করুন ও Print করুন
+        </p>
+
+    </div>
 
 
-    <!-- =========================
-         PAGES
-    ========================== -->
+    <!-- PAGES -->
 
-    <div class="pages-section">
+    <section class="pages-section">
 
         <div class="pages-header">
 
-            <strong>📚 My Pages</strong>
+            <div class="section-title">
+                📚 My Pages
+            </div>
 
             <button
                 onclick="createNewPage()"
@@ -53,66 +61,284 @@
 
         </div>
 
-
         <div
             id="pagesList"
             class="pages-list"
         ></div>
 
-    </div>
+    </section>
 
 
-    <!-- =========================
-         TOOLBAR
-    ========================== -->
+    <!-- TOOLBAR -->
 
-    <div class="toolbar">
-
-        <button onclick="addRow()">
-            ＋ Row
-        </button>
-
-        <button onclick="addColumn()">
-            ＋ Column
-        </button>
-
-        <button onclick="deleteRow()">
-            − Row
-        </button>
-
-        <button onclick="deleteColumn()">
-            − Column
-        </button>
-
-        <button onclick="decreaseFontSize()">
-            A−
-        </button>
-
-        <button onclick="increaseFontSize()">
-            A+
-        </button>
-
-        <button onclick="downloadExcel()">
-            📥 Excel Backup
-        </button>
-
-        <button onclick="printTable()">
-            🖨️ Print A4
-        </button>
-
-        <button
-            onclick="toggleSettings()"
-            class="settings-button"
-        >
-            ⚙️ Settings
-        </button>
-
-    </div>
+    <section class="toolbar-section">
 
 
-    <!-- =========================
-         SETTINGS
-    ========================== -->
+        <!-- TABLE -->
+
+        <div class="toolbar-group">
+
+            <div class="group-label">
+                TABLE
+            </div>
+
+            <div class="button-row">
+
+                <button onclick="addRow()">
+                    ＋ Row
+                </button>
+
+                <button onclick="addColumn()">
+                    ＋ Column
+                </button>
+
+                <button
+                    onclick="deleteRow()"
+                    class="danger-button"
+                >
+                    − Row
+                </button>
+
+                <button
+                    onclick="deleteColumn()"
+                    class="danger-button"
+                >
+                    − Column
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- SIZE -->
+
+        <div class="toolbar-group">
+
+            <div class="group-label">
+                📐 SIZE
+            </div>
+
+            <div class="size-controls">
+
+
+                <!-- COLUMN WIDTH -->
+
+                <label class="size-select-label">
+
+                    ↔️ Column:
+
+                    <select
+                        id="columnWidthSelect"
+                        onchange="changeColumnWidth()"
+                    >
+
+                        <option value="">
+                            Select
+                        </option>
+
+                        <option value="80">
+                            Small — 80 px
+                        </option>
+
+                        <option value="120">
+                            Medium — 120 px
+                        </option>
+
+                        <option value="180">
+                            Large — 180 px
+                        </option>
+
+                        <option value="250">
+                            Extra Large — 250 px
+                        </option>
+
+                        <option value="300">
+                            Huge — 300 px
+                        </option>
+
+                    </select>
+
+                </label>
+
+
+                <!-- ROW HEIGHT -->
+
+                <label class="size-select-label">
+
+                    ↕️ Row:
+
+                    <select
+                        id="rowHeightSelect"
+                        onchange="changeRowHeight()"
+                    >
+
+                        <option value="">
+                            Select
+                        </option>
+
+                        <option value="35">
+                            Small — 35 px
+                        </option>
+
+                        <option value="45">
+                            Normal — 45 px
+                        </option>
+
+                        <option value="60">
+                            Medium — 60 px
+                        </option>
+
+                        <option value="80">
+                            Large — 80 px
+                        </option>
+
+                        <option value="100">
+                            Extra Large — 100 px
+                        </option>
+
+                        <option value="150">
+                            Huge — 150 px
+                        </option>
+
+                    </select>
+
+                </label>
+
+            </div>
+
+        </div>
+
+
+        <!-- FONT -->
+
+        <div class="toolbar-group">
+
+            <div class="group-label">
+                🔤 FONT
+            </div>
+
+            <div class="font-controls">
+
+                <label class="font-select-label">
+
+                    Page Font:
+
+                    <select
+                        id="pageFontSize"
+                        onchange="changePageFontSize()"
+                    >
+
+                        <option value="">
+                            Select
+                        </option>
+
+                        <option value="12">
+                            12 px
+                        </option>
+
+                        <option value="14">
+                            14 px
+                        </option>
+
+                        <option value="16">
+                            16 px
+                        </option>
+
+                        <option value="18">
+                            18 px
+                        </option>
+
+                        <option value="20">
+                            20 px
+                        </option>
+
+                        <option value="22">
+                            22 px
+                        </option>
+
+                        <option value="24">
+                            24 px
+                        </option>
+
+                        <option value="26">
+                            26 px
+                        </option>
+
+                        <option value="28">
+                            28 px
+                        </option>
+
+                        <option value="32">
+                            32 px
+                        </option>
+
+                    </select>
+
+                </label>
+
+
+                <button
+                    onclick="decreaseFontSize()"
+                    class="font-button"
+                >
+                    A−
+                </button>
+
+
+                <button
+                    onclick="increaseFontSize()"
+                    class="font-button"
+                >
+                    A+
+                </button>
+
+
+                <button
+                    onclick="toggleBold()"
+                    class="bold-button"
+                >
+                    B
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- MORE -->
+
+        <div class="toolbar-group">
+
+            <div class="group-label">
+                📦 MORE
+            </div>
+
+            <div class="button-row">
+
+                <button onclick="downloadExcel()">
+                    📥 Excel
+                </button>
+
+                <button onclick="printTable()">
+                    🖨️ Print A4
+                </button>
+
+                <button
+                    onclick="toggleSettings()"
+                    class="settings-button"
+                >
+                    ⚙️ Settings
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SETTINGS -->
 
     <div
         id="settingsPanel"
@@ -123,7 +349,6 @@
             ⚙️ Table Settings
         </div>
 
-
         <label class="setting-option">
 
             <input
@@ -133,39 +358,35 @@
             >
 
             <span>
-                Resize Columns & Rows
+                Resize Columns & Rows manually
             </span>
 
         </label>
 
+        <div class="settings-help">
 
-        <div class="font-info">
-
-            🔠 Font Size:
-            <strong id="fontSizeDisplay">
-                16px
-            </strong>
-
-            <br>
-
-            প্রথমে কোনো cell select করে
-            A− / A+ চাপুন।
+            Resize Mode ON করলে table-এর পাশে
+            ↔️ এবং ↕️ handle দেখা যাবে।
 
         </div>
 
-
-        <button onclick="toggleSettings()">
+        <button
+            onclick="toggleSettings()"
+            class="done-button"
+        >
             Done
         </button>
 
     </div>
 
 
-    <!-- =========================
-         CURRENT PAGE TITLE
-    ========================== -->
+    <!-- CURRENT PAGE -->
 
-    <div class="current-page">
+    <section class="current-page">
+
+        <div class="page-title-label">
+            Current Page
+        </div>
 
         <input
             id="pageTitle"
@@ -174,12 +395,10 @@
             oninput="changePageTitle()"
         >
 
-    </div>
+    </section>
 
 
-    <!-- =========================
-         TABLE
-    ========================== -->
+    <!-- TABLE -->
 
     <div class="table-container">
 
@@ -209,7 +428,6 @@
 
             </thead>
 
-
             <tbody>
 
                 <tr>
@@ -221,7 +439,6 @@
 
                 </tr>
 
-
                 <tr>
 
                     <td contenteditable="true"></td>
@@ -230,7 +447,6 @@
                     <td contenteditable="true"></td>
 
                 </tr>
-
 
                 <tr>
 
@@ -248,10 +464,11 @@
     </div>
 
 
-    <p class="save-text">
-        💾 লেখা, font size, row/column size automatically save হবে
-    </p>
+    <div class="bottom-info">
 
+        💾 লেখা এবং Page-এর settings automatically save হবে
+
+    </div>
 
 </div>
 
