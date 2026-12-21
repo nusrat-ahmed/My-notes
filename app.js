@@ -23,12 +23,40 @@ const STORAGE_OLD_TABLE = "rashidNotesTable";
 const STORAGE_RESIZE = "rashidResizeMode";
 const STORAGE_LANG = "rashidLang";
 
+/* Storage that never crashes the app: if the browser blocks
+   localStorage (private mode, embedded preview), notes are kept
+   in memory for this visit instead. */
+const store = (() => {
+    const memory = {};
+    let real = null;
+    try {
+        real = window.localStorage;
+        const probe = "__rashid_probe__";
+        real.setItem(probe, "1");
+        real.removeItem(probe);
+    } catch (error) {
+        real = null;
+    }
+    return {
+        available: !!real,
+        getItem(key) {
+            if (real) { try { return real.getItem(key); } catch (e) { /* fall through */ } }
+            return key in memory ? memory[key] : null;
+        },
+        setItem(key, value) {
+            value = String(value);
+            if (real) { real.setItem(key, value); return; } // may throw when full
+            memory[key] = value;
+        }
+    };
+})();
+
 const NEW_PAGE_DEFAULTS = { fontSize: 20, columnWidth: 150, rowHeight: 56 };
 
 let pages = [];
 let currentPageId = null;
 let selectedCell = null;
-let lang = localStorage.getItem(STORAGE_LANG) === "en" ? "en" : "bn";
+let lang = store.getItem(STORAGE_LANG) === "en" ? "en" : "bn";
 
 
 /* =========================================================
@@ -341,7 +369,7 @@ function createDefaultPage() {
 ========================================================= */
 
 function loadPages() {
-    const savedPages = localStorage.getItem(STORAGE_PAGES);
+    const savedPages = store.getItem(STORAGE_PAGES);
 
     if (savedPages) {
         try {
@@ -354,7 +382,7 @@ function loadPages() {
         }
     } else {
         // Very old version kept one table under another key
-        const oldTable = localStorage.getItem(STORAGE_OLD_TABLE);
+        const oldTable = store.getItem(STORAGE_OLD_TABLE);
 
         if (oldTable) {
             table.innerHTML = oldTable;
@@ -379,7 +407,7 @@ function loadPages() {
         if (!page.rowHeight) page.rowHeight = 45;
     });
 
-    currentPageId = localStorage.getItem(STORAGE_CURRENT);
+    currentPageId = store.getItem(STORAGE_CURRENT);
 
     if (!pages.some(page => page.id === currentPageId)) {
         currentPageId = pages[0].id;
@@ -391,8 +419,8 @@ function loadPages() {
 
 function savePages() {
     try {
-        localStorage.setItem(STORAGE_PAGES, JSON.stringify(pages));
-        localStorage.setItem(STORAGE_CURRENT, currentPageId);
+        store.setItem(STORAGE_PAGES, JSON.stringify(pages));
+        store.setItem(STORAGE_CURRENT, currentPageId);
         return true;
     } catch (error) {
         showToast(t("storageFull"), true);
@@ -983,7 +1011,7 @@ function applyRowHeight(height) {
 function toggleResizeMode() {
     const enabled = resizeCheckbox.checked;
     document.body.classList.toggle("resize-mode", enabled);
-    localStorage.setItem(STORAGE_RESIZE, enabled);
+    try { store.setItem(STORAGE_RESIZE, enabled); } catch (e) { /* not important */ }
 }
 
 function setupResizeHandles() {
@@ -1356,7 +1384,7 @@ function applyLanguage() {
 
 function toggleLanguage() {
     lang = lang === "bn" ? "en" : "bn";
-    localStorage.setItem(STORAGE_LANG, lang);
+    try { store.setItem(STORAGE_LANG, lang); } catch (e) { /* not important */ }
     applyLanguage();
 }
 
@@ -1369,7 +1397,7 @@ function startApp() {
     applyLanguage();
     loadPages();
 
-    if (localStorage.getItem(STORAGE_RESIZE) === "true") {
+    if (store.getItem(STORAGE_RESIZE) === "true") {
         resizeCheckbox.checked = true;
         document.body.classList.add("resize-mode");
     }
