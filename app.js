@@ -1748,6 +1748,87 @@ function sanitizeTableHTML(html) {
 
 
 /* =========================================================
+   DEFAULT NAMES FOLLOW THE LANGUAGE
+   Column and page names the app made itself (Column 1, Page 2,
+   New column, Item name, Price...) switch with the language.
+   Anything typed by hand stays as it is.
+========================================================= */
+
+const NAME_PAIRS = [
+    ["জিনিসের নাম", "Item name"], ["দাম", "Price"], ["নতুন কলাম", "New column"],
+    ["তারিখ", "Date"], ["বিবরণ", "Details"], ["পরিমাণ", "Quantity"], ["দর", "Rate"],
+    ["মোট টাকা", "Total"], ["নাম", "Name"], ["মোবাইল", "Mobile"], ["বাকি", "Due"],
+    ["জমা", "Paid"], ["খরচের বিবরণ", "Expense details"], ["টাকা", "Amount"],
+    ["নাম ছাড়া পাতা", "Untitled page"], ["বিক্রি", "Sales"], ["বাকির খাতা", "Credit book"],
+    ["খরচ", "Expenses"], ["পণ্য", "Product"]
+];
+const EXTRA_EN = { "new column": "নতুন কলাম", "untitled page": "নাম ছাড়া পাতা", "item": "জিনিসের নাম", "expense": "খরচ" };
+
+function translateName(text, toLang) {
+    const raw = String(text).trim();
+    if (!raw) return null;
+
+    let suffix = "";
+    let base = raw;
+    const copy = base.match(/^(.*?)\s*\((কপি|copy)\)$/i);
+    if (copy) { base = copy[1]; suffix = toLang === "bn" ? " (কপি)" : " (copy)"; }
+
+    const numbered = base.match(/^(কলাম|column|পাতা|page|বিক্রি|sales|বাকির খাতা|credit book|খরচ|expenses)\s*([0-9০-৯]+)$/i);
+    let out = null;
+
+    if (numbered) {
+        const word = numbered[1].toLowerCase();
+        const n = toEnglishDigits(numbered[2]);
+        const map = {
+            "কলাম": ["কলাম", "Column"], "column": ["কলাম", "Column"],
+            "পাতা": ["পাতা", "Page"], "page": ["পাতা", "Page"],
+            "বিক্রি": ["বিক্রি", "Sales"], "sales": ["বিক্রি", "Sales"],
+            "বাকির খাতা": ["বাকির খাতা", "Credit book"], "credit book": ["বাকির খাতা", "Credit book"],
+            "খরচ": ["খরচ", "Expenses"], "expenses": ["খরচ", "Expenses"]
+        }[word];
+        out = toLang === "bn" ? `${map[0]} ${n.replace(/[0-9]/g, d => BN_DIGITS[d])}` : `${map[1]} ${n}`;
+    } else {
+        const lower = base.toLowerCase();
+        const pair = NAME_PAIRS.find(([bn, en]) => bn === base || en.toLowerCase() === lower);
+        if (pair) out = toLang === "bn" ? pair[0] : pair[1];
+        else if (toLang === "bn" && EXTRA_EN[lower]) out = EXTRA_EN[lower];
+    }
+
+    if (out === null && !copy) return null;
+    const result = (out === null ? base : out) + suffix;
+    return result === raw ? null : result;
+}
+
+function translateDefaultNames() {
+    saveCurrentPage(true);
+    const parser = new DOMParser();
+    let changed = false;
+
+    pages.forEach(page => {
+        const title = translateName(page.title, lang);
+        if (title) { page.title = title; changed = true; }
+
+        const doc = parser.parseFromString(`<table>${page.tableHTML}</table>`, "text/html");
+        let tableChanged = false;
+        doc.querySelectorAll("thead th").forEach(th => {
+            if (th.children.length) return;          // has its own formatting, leave it
+            const name = translateName(th.textContent, lang);
+            if (name) { th.textContent = name; tableChanged = true; }
+        });
+        if (tableChanged) {
+            page.tableHTML = doc.querySelector("table").innerHTML;
+            changed = true;
+        }
+    });
+
+    if (changed) {
+        savePages();
+        loadCurrentPage();
+    }
+}
+
+
+/* =========================================================
    LANGUAGE
 ========================================================= */
 
@@ -1778,6 +1859,7 @@ function setLanguage(value) {
     lang = value === "en" ? "en" : "bn";
     quietSet(STORAGE_LANG, lang);
     applyLanguage();
+    translateDefaultNames();
 }
 
 
@@ -1796,6 +1878,7 @@ function startApp() {
     if (store.getItem(STORAGE_TOOLBAR) === "true") document.body.classList.add("toolbar-hidden");
     applyLanguage();
     loadPages();
+    translateDefaultNames();
 
     if (store.getItem(STORAGE_RESIZE) === "true") {
         resizeCheckbox.checked = true;
