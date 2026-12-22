@@ -57,6 +57,11 @@ function quietSet(key, value) {
     try { store.setItem(key, value); } catch (e) { /* not important */ }
 }
 
+/* Change this with every update, together with the ?v= in index.html,
+   so phones load the new files and Abbu sees "new update" once. */
+const APP_VERSION = "2026-12-22";
+const STORAGE_VERSION = "rashidAppVersion";
+
 const NEW_PAGE_DEFAULTS = { fontSize: 18, columnWidth: 180, rowHeight: 45 };
 
 let pages = [];
@@ -378,7 +383,8 @@ Object.assign(TEXT.bn, {
     posterTooMany: (n) => `${n}টি জিনিস আছে, পোস্টারে প্রথম ১৪টি আসবে`,
     shareCount: (n) => `ছবিতে ${n}টি জিনিস (সর্বোচ্চ ৪০টি)`,
     shareSaved: "ছবিটা ফোনে সেভ হয়েছে। WhatsApp থেকে পাঠাতে পারবেন।",
-    shareFailed: "ছবি বানানো গেল না।"
+    shareFailed: "ছবি বানানো গেল না।",
+    updateNews: "✨ নতুন আপডেট এসেছে: Excel-এর মতো টুল, জিনিসের ছবি, অফার লেবেল, পোস্টার আর দামের তালিকা ছবি। আগের সব লেখা আছে।"
 });
 
 Object.assign(TEXT.en, {
@@ -440,7 +446,8 @@ Object.assign(TEXT.en, {
     posterTooMany: (n) => `${n} items; the poster shows the first 14`,
     shareCount: (n) => `${n} items in the picture (40 at most)`,
     shareSaved: "The picture is saved on the phone. You can send it from WhatsApp.",
-    shareFailed: "Couldn't make the picture."
+    shareFailed: "Couldn't make the picture.",
+    updateNews: "✨ New update: Excel-style tools, item photos, offer labels, a poster and a price list picture. All your notes are still here."
 });
 
 function t(key) {
@@ -2729,7 +2736,18 @@ document.addEventListener("keydown", event => {
     }
 });
 
+function announceUpdate() {
+    const seen = store.getItem(STORAGE_VERSION);
+    const hadNotes = !!store.getItem(STORAGE_PAGES);
+    quietSet(STORAGE_VERSION, APP_VERSION);
+    if (seen !== APP_VERSION && hadNotes) {
+        setTimeout(() => showToast(t("updateNews"), true), 900);
+        setTimeout(() => showToast(t("updateNews"), true), 4500);
+    }
+}
+
 function startApp() {
+    announceUpdate();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateScrollPadding);
     showTab(store.getItem(STORAGE_TAB) || "home");
     applyLanguage();
