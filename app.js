@@ -22,7 +22,7 @@ const STORAGE_CURRENT = "rashidCurrentPage";
 const STORAGE_OLD_TABLE = "rashidNotesTable";
 const STORAGE_RESIZE = "rashidResizeMode";
 const STORAGE_LANG = "rashidLang";
-const STORAGE_TOOLBAR = "rashidToolbarHidden";
+const STORAGE_TAB = "rashidRibbonTab";
 const STORAGE_LABELS = "rashidLabelSettings";
 
 /* Storage that never crashes the app: if the browser blocks
@@ -318,6 +318,131 @@ const TEXT = {
     }
 };
 
+/* Words for the Excel-style screen, photos and shop tools */
+Object.assign(TEXT.bn, {
+    appName: "রশিদ নোটস",
+    tabHome: "হোম", tabInsert: "যোগ করুন", tabData: "সাজান", tabView: "মাপ", tabShop: "🏷️ দোকান", tabFile: "ফাইল",
+    undo: "আগের মতো", redo: "আবার",
+    addRow: "লাইন", addColumn: "কলাম", deleteRow: "লাইন মুছুন", deleteColumn: "কলাম মুছুন",
+    bold: "মোটা", italic: "বাঁকা", underline: "নিচে দাগ", smaller: "ছোট", bigger: "বড়",
+    textColor: "লেখার রং", fillColor: "ঘরের রং", clearCell: "ঘর খালি",
+    photoNew: "ছবি দিয়ে জিনিস", photoRow: "এই লাইনে ছবি",
+    rowAbove: "উপরে লাইন", rowBelow: "নিচে লাইন", colLeft: "বামে কলাম", colRight: "ডানে কলাম",
+    duplicateRow: "লাইন কপি", moveUp: "উপরে সরান", moveDown: "নিচে সরান", insertDate: "আজকের তারিখ",
+    sortAsc: "ছোট থেকে বড়", sortDesc: "বড় থেকে ছোট", totals: "মোট দেখান", totalsOn: "মোট লুকান", find: "খুঁজুন",
+    colWidth: "↔️ কলাম", rowHeight: "↕️ লাইন", pageFont: "🔤 পুরো পাতার লেখা", settings: "Settings",
+    shopLabels: "দামের লেবেল", shopPoster: "অফার পোস্টার", shopShare: "দামের তালিকা ছবি",
+    print: "Print A4", excel: "Excel নামান", openExcel: "Excel খুলুন", backup: "ব্যাকআপ", restore: "ব্যাকআপ ফেরত", copyPage: "পাতার কপি",
+    currentPage: "পাতার নাম",
+    editorPlaceholder: "কোনো ঘরে টাচ করুন, এখানে বড় করে লিখতে পারবেন",
+    photoCellHint: "এটা ছবির ঘর। টাচ করলে ছবি বড় দেখাবে বা নতুন ছবি তোলা যাবে।",
+    headerWord: "কলামের নাম",
+    statusRows: (n) => `এই পাতায় ${n}টি লাইনে লেখা আছে · কোনো কলামের ঘরে টাচ করলে যোগফল দেখাবে`,
+    statusFilled: (n) => `${n}টি ঘরে লেখা`,
+    statusSum: "যোগফল", statusAvg: "গড়",
+    newPage: "নতুন পাতা",
+
+    photoTitle: "📷 ছবি থেকে জিনিস",
+    photoName: "জিনিসের নাম", photoPrice: "দাম (না দিলেও চলবে)",
+    photoSave: "✓ লাইনে বসান", cancel: "বাতিল",
+    photoRemove: "🗑️ ছবি মুছুন", photoReplace: "📷 নতুন ছবি",
+    photoColumn: "ছবি",
+    photoAdded: "ছবি লাইনে বসানো হয়েছে",
+    photoBad: "ছবিটা খোলা গেল না।",
+    ocrLoading: "ছবির লেখা পড়ার জন্য তৈরি হচ্ছে… (প্রথমবার ইন্টারনেট লাগে, একটু সময় লাগতে পারে)",
+    ocrReading: "ছবির লেখা পড়া হচ্ছে…",
+    ocrDone: "ছবিতে এই লেখাগুলো পাওয়া গেছে। ঠিক নামটায় টাচ করুন, বা নিচে নিজে ঠিক করে লিখুন।",
+    ocrNothing: "ছবিতে পড়ার মতো লেখা পাওয়া যায়নি। নিচে নামটা নিজে লিখুন।",
+    ocrFailed: "এখন ছবির লেখা পড়া গেল না (ইন্টারনেট লাগবে)। নিচে নামটা নিজে লিখুন।",
+    storageAlmostFull: "অনেক ছবি হয়ে গেছে, ফোনের জায়গা প্রায় ভরে আসছে। একটা ব্যাকআপ রাখুন।",
+
+    shopLabelsTitle: "🏷️ দামের লেবেল",
+    shopPosterTitle: "🎉 অফার পোস্টার",
+    shopShareTitle: "📲 দামের তালিকা ছবি",
+    labelIntro: "এই পাতার প্রতিটা লাইন থেকে একটা লেবেল হবে। প্রিন্ট করে দাগ বরাবর কেটে জিনিসের সামনে লাগান। আগের দাম দিলে লেবেলে কাটা দাম আর কত % ছাড় দেখাবে।",
+    posterIntro: "দোকানে টাঙানোর জন্য বড় A4 পোস্টার। আগের দাম থাকলে ছাড় লাল করে দেখাবে।",
+    shareIntro: "দামের তালিকার একটা সুন্দর ছবি হবে, যেটা WhatsApp বা Facebook এ কাস্টমারদের পাঠাতে পারবেন।",
+    labelOldCol: "আগের দাম কোন কলামে? (অফারের জন্য)",
+    labelShop: "দোকানের নাম",
+    posterHeading: "বড় লেখা (শিরোনাম)",
+    posterFooter: "নিচের লেখা (ঠিকানা / মোবাইল)",
+    posterDefault: "আজকের অফার",
+    shareDefault: "আজকের দামের তালিকা",
+    labelPhoto: "ছবি দেখান",
+    offerOnly: "শুধু অফারের জিনিস",
+    printPoster: "🖨️ পোস্টার প্রিন্ট করুন",
+    shareImage: "📲 ছবি শেয়ার / সেভ করুন",
+    offBadge: (n) => `${n}% ছাড়`,
+    noOffers: "কোনো জিনিসে আগের দাম এখনকার দামের চেয়ে বেশি নেই, তাই অফার নেই।",
+    posterCount: (n) => `পোস্টারে ${n}টি জিনিস`,
+    posterTooMany: (n) => `${n}টি জিনিস আছে, পোস্টারে প্রথম ১৪টি আসবে`,
+    shareCount: (n) => `ছবিতে ${n}টি জিনিস (সর্বোচ্চ ৪০টি)`,
+    shareSaved: "ছবিটা ফোনে সেভ হয়েছে। WhatsApp থেকে পাঠাতে পারবেন।",
+    shareFailed: "ছবি বানানো গেল না।"
+});
+
+Object.assign(TEXT.en, {
+    appName: "Rashid Notes",
+    tabHome: "Home", tabInsert: "Insert", tabData: "Sort", tabView: "Size", tabShop: "🏷️ Shop", tabFile: "File",
+    undo: "Undo", redo: "Redo",
+    addRow: "Row", addColumn: "Column", deleteRow: "Delete row", deleteColumn: "Delete column",
+    bold: "Bold", italic: "Italic", underline: "Underline", smaller: "Smaller", bigger: "Bigger",
+    textColor: "Text colour", fillColor: "Box colour", clearCell: "Clear box",
+    photoNew: "Item from photo", photoRow: "Photo for row",
+    rowAbove: "Row above", rowBelow: "Row below", colLeft: "Column left", colRight: "Column right",
+    duplicateRow: "Copy row", moveUp: "Move up", moveDown: "Move down", insertDate: "Today's date",
+    sortAsc: "Small to big", sortDesc: "Big to small", totals: "Show totals", totalsOn: "Hide totals", find: "Find",
+    colWidth: "↔️ Column", rowHeight: "↕️ Row", pageFont: "🔤 Page font", settings: "Settings",
+    shopLabels: "Price labels", shopPoster: "Offer poster", shopShare: "Price list picture",
+    print: "Print A4", excel: "Save Excel", openExcel: "Open Excel", backup: "Backup", restore: "Restore", copyPage: "Copy page",
+    currentPage: "Page name",
+    editorPlaceholder: "Tap a box, then type here in big letters",
+    photoCellHint: "This is a photo box. Tap it to see the photo big or take a new one.",
+    headerWord: "column name",
+    statusRows: (n) => `${n} rows have writing on this page · tap a box in a column to see its sum`,
+    statusFilled: (n) => `${n} boxes filled`,
+    statusSum: "Sum", statusAvg: "Average",
+    newPage: "New page",
+
+    photoTitle: "📷 Item from photo",
+    photoName: "Item name", photoPrice: "Price (optional)",
+    photoSave: "✓ Put in row", cancel: "Cancel",
+    photoRemove: "🗑️ Delete photo", photoReplace: "📷 New photo",
+    photoColumn: "Photo",
+    photoAdded: "Photo added to the row",
+    photoBad: "This photo couldn't be opened.",
+    ocrLoading: "Getting ready to read the photo… (needs internet the first time, may take a moment)",
+    ocrReading: "Reading the words in the photo…",
+    ocrDone: "These words were found in the photo. Tap the right name, or fix it below.",
+    ocrNothing: "No readable words were found. Type the name below.",
+    ocrFailed: "Couldn't read the photo right now (needs internet). Type the name below.",
+    storageAlmostFull: "Lots of photos now; the phone's space for the app is nearly full. Save a backup.",
+
+    shopLabelsTitle: "🏷️ Price labels",
+    shopPosterTitle: "🎉 Offer poster",
+    shopShareTitle: "📲 Price list picture",
+    labelIntro: "Each row on this page becomes a label. Print, cut along the lines and stick them in front of the items. With an old price, the label shows it crossed out and the % off.",
+    posterIntro: "A big A4 poster to hang in the shop. Items with an old price show their discount in red.",
+    shareIntro: "Makes a nice picture of your price list to send to customers on WhatsApp or Facebook.",
+    labelOldCol: "Which column has the old price? (for offers)",
+    labelShop: "Shop name",
+    posterHeading: "Big heading",
+    posterFooter: "Bottom line (address / mobile)",
+    posterDefault: "Today's offer",
+    shareDefault: "Today's price list",
+    labelPhoto: "Show photos",
+    offerOnly: "Only items on offer",
+    printPoster: "🖨️ Print poster",
+    shareImage: "📲 Share / save picture",
+    offBadge: (n) => `${n}% off`,
+    noOffers: "No item has an old price higher than its price, so there are no offers.",
+    posterCount: (n) => `${n} items on the poster`,
+    posterTooMany: (n) => `${n} items; the poster shows the first 14`,
+    shareCount: (n) => `${n} items in the picture (40 at most)`,
+    shareSaved: "The picture is saved on the phone. You can send it from WhatsApp.",
+    shareFailed: "Couldn't make the picture."
+});
+
 function t(key) {
     return TEXT[lang][key] !== undefined ? TEXT[lang][key] : TEXT.bn[key];
 }
@@ -560,6 +685,7 @@ function loadCurrentPage() {
     refreshTotals();
     renderPages();
     updateStyleButtons();
+    updateEntryBar();
 }
 
 function matchOption(select, value) {
@@ -572,6 +698,7 @@ function afterChange(quiet) {
     setupResizeHandles();
     refreshTotals();
     saveCurrentPage(quiet !== false);
+    updateEntryBar();
 }
 
 
@@ -598,7 +725,7 @@ function pushUndo(snap) {
     const stack = undoStacks[currentPageId] || (undoStacks[currentPageId] = []);
     const value = snap || snapshot();
     if (stack[stack.length - 1] !== value) stack.push(value);
-    if (stack.length > 80) stack.shift();
+    if (stack.length > 40) stack.shift();
     redoStacks[currentPageId] = [];
 }
 
@@ -759,10 +886,12 @@ function makeRow(page) {
     const row = document.createElement("tr");
     row.style.height = page.rowHeight + "px";
     const columnCount = table.querySelectorAll("thead th").length;
+    const photoCol = photoColumnIndex();
     for (let i = 0; i < columnCount; i++) {
         const cell = document.createElement("td");
-        cell.contentEditable = "true";
+        cell.setAttribute("contenteditable", "true");
         styleCell(cell, page);
+        if (i === photoCol) makePhotoCell(cell);
         // keep the column's own width if it was resized by hand
         const head = table.querySelector(`thead th:nth-child(${i + 1})`);
         if (head && head.style.width) {
@@ -861,7 +990,7 @@ function insertColumnAt(index) {
     pushUndo();
 
     const header = document.createElement("th");
-    header.contentEditable = "true";
+    header.setAttribute("contenteditable", "true");
     header.textContent = t("newColumn");
     styleCell(header, page);
 
@@ -870,7 +999,7 @@ function insertColumnAt(index) {
 
     table.querySelectorAll("tbody tr").forEach(row => {
         const cell = document.createElement("td");
-        cell.contentEditable = "true";
+        cell.setAttribute("contenteditable", "true");
         styleCell(cell, page);
         row.insertBefore(cell, row.cells[index] || null);
     });
@@ -933,11 +1062,12 @@ async function deleteColumn() {
 
 let lastSort = { col: -1, dir: 1 };
 
-function sortByColumn() {
+function sortByColumn(direction) {
     const col = selectedColumnIndex();
     if (col < 0) { showToast(t("tapCellFirst"), true); return; }
 
-    const dir = (lastSort.col === col && lastSort.dir === 1) ? -1 : 1;
+    const dir = direction === -1 || direction === 1 ? direction
+        : ((lastSort.col === col && lastSort.dir === 1) ? -1 : 1);
     lastSort = { col, dir };
     pushUndo();
 
@@ -965,12 +1095,13 @@ function sortByColumn() {
 function clearCell() {
     if (!selectedCell || !table.contains(selectedCell)) { showToast(t("tapCellFirst"), true); return; }
     pushUndo();
-    selectedCell.textContent = "";
+    if (isPhotoCell(selectedCell)) selectedCell.querySelectorAll("img").forEach(i => i.remove());
+    else selectedCell.textContent = "";
     afterChange();
 }
 
 function insertToday() {
-    if (!selectedCell || !table.contains(selectedCell)) { showToast(t("tapCellFirst"), true); return; }
+    if (!selectedCell || !table.contains(selectedCell) || isPhotoCell(selectedCell)) { showToast(t("tapCellFirst"), true); return; }
     pushUndo();
     const date = todayString();
     const existing = cellText(selectedCell);
@@ -1048,7 +1179,8 @@ function updateTotalsButton() {
     const page = getCurrentPage();
     if (!btn) return;
     const on = !!(page && page.showTotals);
-    btn.textContent = on ? t("totalsOn") : t("totals");
+    const label = btn.querySelector("span") || btn;
+    label.textContent = on ? t("totalsOn") : t("totals");
     btn.classList.toggle("active", on);
 }
 
@@ -1063,6 +1195,7 @@ function selectCell(cell) {
     selectedCell = cell;
     cell.classList.add("cell-selected");
     updateStyleButtons();
+    updateEntryBar();
 }
 
 table.addEventListener("pointerdown", event => {
@@ -1082,6 +1215,7 @@ table.addEventListener("input", () => {
     if (pendingTypingSnapshot) { pushUndo(pendingTypingSnapshot); pendingTypingSnapshot = null; }
     refreshTotals();
     saveCurrentPage();
+    updateEntryBar();
 });
 
 /* Enter moves down (adds a row at the end). Shift+Enter = new line inside a box. */
@@ -1106,7 +1240,7 @@ table.addEventListener("keydown", event => {
 /* Paste: always plain text. A copied block from Excel / a list fills the boxes. */
 table.addEventListener("paste", event => {
     const cell = event.target.closest("td, th");
-    if (!cell || cell.closest("tfoot")) return;
+    if (!cell || cell.closest("tfoot") || isPhotoCell(cell)) return;
 
     const text = (event.clipboardData || window.clipboardData).getData("text");
     if (text === undefined || text === null) return;
@@ -1143,7 +1277,7 @@ table.addEventListener("paste", event => {
         if (!rowEl) { rowEl = makeRow(page); tbody.appendChild(rowEl); }
         values.forEach((value, j) => {
             const target = rowEl.cells[startCol + j];
-            if (target) target.textContent = value;
+            if (target && !isPhotoCell(target)) target.textContent = value;
         });
         rowEl = rowEl.nextElementSibling;
     });
@@ -1319,7 +1453,7 @@ function setupResizeHandles() {
     table.querySelectorAll("thead th").forEach((header, columnIndex) => {
         const handle = document.createElement("span");
         handle.className = "column-resizer";
-        handle.contentEditable = "false";
+        handle.setAttribute("contenteditable", "false");
         header.appendChild(handle);
 
         let startX = 0, startWidth = 0, before = null;
@@ -1361,7 +1495,7 @@ function setupResizeHandles() {
 
         const handle = document.createElement("span");
         handle.className = "row-resizer";
-        handle.contentEditable = "false";
+        handle.setAttribute("contenteditable", "false");
         firstCell.appendChild(handle);
 
         let startY = 0, startHeight = 0, before = null;
@@ -1394,19 +1528,6 @@ function setupResizeHandles() {
         });
     });
 }
-
-function toggleToolbar() {
-    const hidden = !document.body.classList.contains("toolbar-hidden");
-    document.body.classList.toggle("toolbar-hidden", hidden);
-    quietSet(STORAGE_TOOLBAR, hidden);
-    updateToolbarToggle();
-}
-
-function updateToolbarToggle() {
-    const hidden = document.body.classList.contains("toolbar-hidden");
-    document.getElementById("toolbarToggle").textContent = hidden ? t("showTools") : t("hideTools");
-}
-
 
 /* =========================================================
    SEARCH (all pages)
@@ -1462,7 +1583,447 @@ function highlightMatches(query) {
 
 
 /* =========================================================
-   PRICE LABELS
+   EXCEL-STYLE SCREEN: ribbon tabs, colour palette,
+   entry bar (fx) and the status bar under the grid
+========================================================= */
+
+function showTab(name) {
+    document.querySelectorAll(".rtab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll(".rpanel").forEach(p => p.classList.toggle("show", p.dataset.panel === name));
+    quietSet(STORAGE_TAB, name);
+    closePalette();
+}
+
+const PALETTE = {
+    text: ["", "#c0261b", "#1d4ed8", "#15803d", "#b45309", "#7e22ce"],
+    fill: ["", "#fff3a3", "#c9f2d3", "#ffd6dc", "#d4e6ff", "#ffe2c2"]
+};
+
+function togglePalette(kind, button) {
+    const box = document.getElementById("palette");
+    if (box.classList.contains("show") && box.dataset.kind === kind) { closePalette(); return; }
+
+    box.dataset.kind = kind;
+    box.innerHTML = PALETTE[kind].map(c =>
+        `<button class="swatch${c ? "" : " none"}" style="--c:${c || "#ffffff"}" data-c="${c}">${c ? "" : "✕"}</button>`
+    ).join("");
+    box.querySelectorAll("button").forEach(b => {
+        b.onclick = () => {
+            if (kind === "text") setTextColor(b.dataset.c); else setFillColor(b.dataset.c);
+            closePalette();
+        };
+    });
+
+    const r = button.getBoundingClientRect();
+    box.style.left = Math.max(8, Math.min(window.innerWidth - 290, r.left)) + "px";
+    box.style.top = (r.bottom + window.scrollY + 4) + "px";
+    box.classList.add("show");
+}
+
+function closePalette() {
+    const box = document.getElementById("palette");
+    if (box) box.classList.remove("show");
+}
+
+document.addEventListener("pointerdown", event => {
+    if (!event.target.closest("#palette") && !event.target.closest(".rb")) closePalette();
+});
+
+function columnLetter(index) {
+    let s = "";
+    index += 1;
+    while (index > 0) {
+        const m = (index - 1) % 26;
+        s = String.fromCharCode(65 + m) + s;
+        index = Math.floor((index - 1) / 26);
+    }
+    return s;
+}
+
+/* shows the tapped box's place (B3) and its text in the entry bar */
+function updateEntryBar() {
+    const ref = document.getElementById("cellRef");
+    const editor = document.getElementById("cellEditor");
+    const cell = selectedCell && table.contains(selectedCell) ? selectedCell : null;
+
+    if (!cell) {
+        ref.textContent = "—";
+        editor.value = "";
+        editor.disabled = false;
+        updateStatusBar();
+        return;
+    }
+
+    const col = cell.cellIndex;
+    const rowIndex = cell.tagName === "TH" ? 0 : Array.from(table.querySelectorAll("tbody tr")).indexOf(cell.parentElement) + 1;
+    ref.textContent = cell.tagName === "TH" ? `${columnLetter(col)} · ${t("headerWord")}` : `${columnLetter(col)}${rowIndex}`;
+
+    if (isPhotoCell(cell)) {
+        editor.value = "";
+        editor.disabled = true;
+        editor.placeholder = t("photoCellHint");
+    } else {
+        editor.disabled = false;
+        editor.placeholder = t("editorPlaceholder");
+        if (document.activeElement !== editor) editor.value = cellText(cell);
+    }
+    updateStatusBar();
+}
+
+const cellEditor = document.getElementById("cellEditor");
+let editorSnapshot = null;
+
+cellEditor.addEventListener("focus", () => { editorSnapshot = snapshot(); });
+cellEditor.addEventListener("input", () => {
+    const cell = selectedCell && table.contains(selectedCell) ? selectedCell : null;
+    if (!cell || isPhotoCell(cell)) return;
+    if (editorSnapshot) { pushUndo(editorSnapshot); editorSnapshot = null; }
+    // keep the resize handle that lives inside the box
+    const handles = Array.from(cell.querySelectorAll(".row-resizer, .column-resizer"));
+    cell.textContent = cellEditor.value;
+    handles.forEach(h => cell.appendChild(h));
+    refreshTotals();
+    updateStatusBar();
+    saveCurrentPage();
+});
+cellEditor.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const cell = selectedCell;
+    if (!cell || !table.contains(cell)) return;
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+    const col = cell.cellIndex;
+    let next;
+    if (cell.tagName === "TH") next = rows[0];
+    else next = rows[rows.indexOf(cell.parentElement) + 1] || addRow();
+    if (next && next.cells[col]) { selectCell(next.cells[col]); cellEditor.focus(); cellEditor.select(); }
+});
+
+/* Status bar: what is in the tapped column */
+function updateStatusBar() {
+    const bar = document.getElementById("statusBar");
+    const col = selectedColumnIndex();
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+    const filledRows = rows.filter(r => Array.from(r.cells).some(c => cellText(c) || c.querySelector("img"))).length;
+
+    if (col < 0) {
+        bar.textContent = t("statusRows")(localDigits(filledRows));
+        return;
+    }
+
+    let count = 0, sum = 0, nums = 0;
+    rows.forEach(r => {
+        const text = cellText(r.cells[col]);
+        if (text) count++;
+        const n = parseNumber(text);
+        if (n !== null) { sum += n; nums++; }
+    });
+
+    const name = cellText(table.querySelector(`thead th:nth-child(${col + 1})`)) || columnLetter(col);
+    let text = `${columnLetter(col)} · ${name} — ${t("statusFilled")(localDigits(count))}`;
+    if (nums) text += ` · ${t("statusSum")}: ${formatNumber(sum)} · ${t("statusAvg")}: ${formatNumber(sum / nums)}`;
+    bar.textContent = text;
+}
+
+
+/* =========================================================
+   PRODUCT PHOTOS
+   A photo is kept small inside its row (in the "ছবি" column).
+   The name is read from words printed on the package with
+   free text recognition (Tesseract), which needs internet the
+   first time. Abbu can always fix or type the name himself.
+========================================================= */
+
+const PHOTO_WORDS = ["ছবি", "photo", "picture", "image"];
+let photoTarget = { mode: "new", row: null };
+let photoData = { thumb: "", big: null };
+let viewerCell = null;
+
+function isPhotoCell(cell) {
+    return !!(cell && cell.classList && cell.classList.contains("photo-cell"));
+}
+
+function photoColumnIndex() {
+    const headers = Array.from(table.querySelectorAll("thead th")).map(cellText);
+    return headers.findIndex(h => PHOTO_WORDS.some(w => h.toLowerCase().includes(w)));
+}
+
+function makePhotoCell(cell) {
+    cell.setAttribute("contenteditable", "false");
+    cell.classList.add("photo-cell");
+    return cell;
+}
+
+/* adds a "ছবি" column at the left the first time a photo is used */
+function ensurePhotoColumn() {
+    let col = photoColumnIndex();
+    if (col >= 0) return col;
+
+    const page = getCurrentPage();
+    const header = document.createElement("th");
+    header.setAttribute("contenteditable", "true");
+    header.textContent = t("photoColumn");
+    styleCell(header, page);
+    header.style.width = header.style.minWidth = "90px";
+    const headRow = table.querySelector("thead tr");
+    headRow.insertBefore(header, headRow.cells[0]);
+
+    table.querySelectorAll("tbody tr").forEach(row => {
+        const cell = makePhotoCell(document.createElement("td"));
+        styleCell(cell, page);
+        cell.style.width = cell.style.minWidth = "90px";
+        row.insertBefore(cell, row.cells[0]);
+    });
+    return 0;
+}
+
+function startPhoto(mode, row) {
+    if (mode === "row") {
+        row = row || selectedBodyRow();
+        if (!row) { showToast(t("tapRowFirst"), true); return; }
+    }
+    photoTarget = { mode, row: row || null };
+    document.getElementById("photoInput").click();
+}
+
+function loadImage(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { resolve(img); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+        img.onerror = reject;
+        img.src = url;
+    });
+}
+
+function drawScaled(img, maxSide) {
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas;
+}
+
+async function photoPicked(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+        const img = await loadImage(file);
+        photoData.thumb = drawScaled(img, 180).toDataURL("image/jpeg", 0.72);
+        photoData.big = drawScaled(img, 1400);
+    } catch (error) {
+        showToast(t("photoBad"), true);
+        return;
+    }
+
+    // a photo for an existing row only replaces the picture
+    if (photoTarget.mode === "row" && photoTarget.row) {
+        putPhotoInRow(photoTarget.row, photoData.thumb);
+        showToast(t("photoAdded"));
+        return;
+    }
+
+    document.getElementById("photoPreview").src = photoData.thumb;
+    document.getElementById("photoNameInput").value = "";
+    document.getElementById("photoPriceInput").value = "";
+    document.getElementById("ocrChoices").innerHTML = "";
+    document.getElementById("photoBox").classList.add("show");
+    readTextFromPhoto(photoData.big);
+}
+
+function closePhoto() {
+    document.getElementById("photoBox").classList.remove("show");
+    ocrRun++;
+}
+
+function putPhotoInRow(row, dataUrl) {
+    pushUndo();
+    const col = ensurePhotoColumn();
+    const cell = row.cells[col];
+    makePhotoCell(cell);
+    cell.querySelectorAll("img").forEach(i => i.remove());
+    const img = document.createElement("img");
+    img.className = "thumb";
+    img.src = dataUrl;
+    img.alt = "";
+    cell.insertBefore(img, cell.firstChild);
+    afterChange();
+    checkStorageRoom();
+}
+
+function savePhoto() {
+    const name = document.getElementById("photoNameInput").value.trim();
+    const price = document.getElementById("photoPriceInput").value.trim();
+    const page = getCurrentPage();
+
+    pushUndo();
+    const photoCol = ensurePhotoColumn();
+
+    // use the first empty row, otherwise add one at the end
+    const tbody = table.querySelector("tbody");
+    let row = Array.from(tbody.rows).find(r =>
+        Array.from(r.cells).every(c => !cellText(c) && !c.querySelector("img")));
+    if (!row) { row = makeRow(page); tbody.appendChild(row); }
+
+    const headers = Array.from(table.querySelectorAll("thead th")).map(cellText);
+    const nameCol = guessColumn(headers, NAME_WORDS, photoCol === 0 ? 1 : 0, photoCol);
+    const priceCol = guessColumn(headers, PRICE_WORDS, -1, photoCol);
+
+    const cell = makePhotoCell(row.cells[photoCol]);
+    const img = document.createElement("img");
+    img.className = "thumb";
+    img.src = photoData.thumb;
+    img.alt = "";
+    cell.insertBefore(img, cell.firstChild);
+
+    if (name && row.cells[nameCol]) row.cells[nameCol].textContent = name;
+    if (price && priceCol >= 0 && row.cells[priceCol]) row.cells[priceCol].textContent = price;
+
+    afterChange();
+    closePhoto();
+    checkStorageRoom();
+    focusCell(row.cells[nameCol] || row.cells[0]);
+    showToast(t("photoAdded"));
+}
+
+/* ---------- reading the name printed on the package ---------- */
+
+let ocrRun = 0;
+let ocrWorkerPromise = null;
+
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+}
+
+function getOcrWorker(onProgress) {
+    if (!ocrWorkerPromise) {
+        ocrWorkerPromise = (async () => {
+            if (typeof Tesseract === "undefined") {
+                await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+            }
+            return Tesseract.createWorker(["eng", "ben"], 1, {
+                logger: m => { if (ocrProgress) ocrProgress(m); }
+            });
+        })();
+        ocrWorkerPromise.catch(() => { ocrWorkerPromise = null; });
+    }
+    ocrProgress = onProgress;
+    return ocrWorkerPromise;
+}
+
+let ocrProgress = null;
+
+async function readTextFromPhoto(canvas) {
+    const run = ++ocrRun;
+    const status = document.getElementById("ocrStatus");
+    const choices = document.getElementById("ocrChoices");
+    status.className = "ocr-status busy";
+    status.textContent = t("ocrLoading");
+
+    try {
+        const worker = await getOcrWorker(m => {
+            if (run !== ocrRun) return;
+            if (m.status === "recognizing text") status.textContent = `${t("ocrReading")} ${localDigits(Math.round((m.progress || 0) * 100))}%`;
+            else status.textContent = t("ocrLoading");
+        });
+        const { data } = await worker.recognize(canvas);
+        if (run !== ocrRun) return;
+
+        const lines = (data.lines && data.lines.length ? data.lines.map(l => l.text) : String(data.text || "").split("\n"))
+            .map(s => s.replace(/[|_~^`]/g, " ").replace(/\s+/g, " ").trim())
+            .filter(s => s.length >= 2 && /[A-Za-z\u0980-\u09FF]{2,}/.test(s));
+
+        const priceMatch = String(data.text || "").match(/(?:৳|tk\.?|mrp|টাকা|price|দাম)\s*[:.]?\s*([0-9০-৯]+(?:[.,][0-9০-৯]+)?)/i);
+        if (priceMatch && !document.getElementById("photoPriceInput").value) {
+            document.getElementById("photoPriceInput").value = toEnglishDigits(priceMatch[1]).replace(",", ".");
+        }
+
+        if (!lines.length) {
+            status.className = "ocr-status";
+            status.textContent = t("ocrNothing");
+            return;
+        }
+
+        // longest clear line is usually the product name
+        const best = lines.slice().sort((a, b) => b.length - a.length)[0];
+        const nameInput = document.getElementById("photoNameInput");
+        if (!nameInput.value) nameInput.value = best;
+
+        status.className = "ocr-status ok";
+        status.textContent = t("ocrDone");
+        choices.innerHTML = "";
+        lines.slice(0, 8).forEach(line => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip";
+            b.textContent = line;
+            b.onclick = () => { nameInput.value = line; };
+            choices.appendChild(b);
+        });
+    } catch (error) {
+        if (run !== ocrRun) return;
+        status.className = "ocr-status";
+        status.textContent = t("ocrFailed");
+    }
+}
+
+/* ---------- big view of a photo ---------- */
+
+function openViewer(cell) {
+    const img = cell.querySelector("img");
+    if (!img) return;
+    viewerCell = cell;
+    document.getElementById("viewerImg").src = img.src;
+    document.getElementById("viewerBox").classList.add("show");
+}
+
+function closeViewer() {
+    document.getElementById("viewerBox").classList.remove("show");
+    viewerCell = null;
+}
+
+function removePhoto() {
+    if (!viewerCell) return;
+    pushUndo();
+    viewerCell.querySelectorAll("img").forEach(i => i.remove());
+    closeViewer();
+    afterChange();
+}
+
+function replacePhoto() {
+    if (!viewerCell) return;
+    const row = viewerCell.closest("tr");
+    closeViewer();
+    startPhoto("row", row);
+}
+
+table.addEventListener("click", event => {
+    const cell = event.target.closest("td");
+    if (!cell || !isPhotoCell(cell) || cell.closest("tfoot")) return;
+    if (event.target.classList.contains("row-resizer")) return;
+    if (cell.querySelector("img")) openViewer(cell);
+    else startPhoto("row", cell.closest("tr"));
+});
+
+function checkStorageRoom() {
+    try {
+        const size = (store.getItem(STORAGE_PAGES) || "").length;
+        if (size > 3800000) showToast(t("storageAlmostFull"), true);
+    } catch (e) { /* not important */ }
+}
+
+
+/* =========================================================
+   SHOP: price labels, offer poster, price list picture
 ========================================================= */
 
 const LABEL_SIZES = {
@@ -1472,139 +2033,406 @@ const LABEL_SIZES = {
 };
 
 const NAME_WORDS = ["নাম", "পণ্য", "জিনিস", "মাল", "আইটেম", "name", "item", "product"];
-const PRICE_WORDS = ["দাম", "মূল্য", "মুল্য", "দর", "টাকা", "price", "rate", "mrp", "taka", "tk"];
+const PRICE_WORDS = ["দাম", "মূল্য", "মুল্য", "দর", "টাকা", "price", "rate", "taka", "tk"];
+const OLD_PRICE_WORDS = ["আগের দাম", "পুরাতন দাম", "পুরনো দাম", "আসল দাম", "mrp", "old price", "regular", "was"];
 
-let labelSettings = { size: "medium", taka: true, copies: 1, shop: "" };
+let shopMode = "labels";
+let labelSettings = { size: "medium", taka: true, copies: 1, shop: "", photo: false, heading: "", footer: "", offerOnly: false };
 try { Object.assign(labelSettings, JSON.parse(store.getItem(STORAGE_LABELS) || "{}")); } catch (e) { /* defaults */ }
 
 function saveLabelSettings() {
     quietSet(STORAGE_LABELS, JSON.stringify(labelSettings));
 }
 
-function guessColumn(headers, words, fallback) {
-    const i = headers.findIndex(h => words.some(w => h.toLowerCase().includes(w)));
+function guessColumn(headers, words, fallback, skip) {
+    const i = headers.findIndex((h, idx) => idx !== skip && words.some(w => h.toLowerCase().includes(w)));
     return i >= 0 ? i : fallback;
 }
 
-function openLabels() {
+function openShop(mode) {
     saveCurrentPage(true);
     const headers = Array.from(table.querySelectorAll("thead th")).map(cellText);
     const rows = Array.from(table.querySelectorAll("tbody tr"));
+    const photoCol = photoColumnIndex();
 
-    // a price column is one with a price word, else the first column holding numbers
-    const numberCol = headers.findIndex((_, col) => rows.some(r => parseNumber(cellText(r.cells[col])) !== null));
-    const nameCol = guessColumn(headers, NAME_WORDS, 0);
-    let priceCol = guessColumn(headers, PRICE_WORDS, numberCol >= 0 ? numberCol : Math.min(1, headers.length - 1));
-    if (priceCol === nameCol && headers.length > 1) priceCol = nameCol === 0 ? 1 : 0;
+    const oldCol = guessColumn(headers, OLD_PRICE_WORDS, -1, photoCol);
+    const numberCol = headers.findIndex((_, col) => col !== photoCol && col !== oldCol &&
+        rows.some(r => parseNumber(cellText(r.cells[col])) !== null));
+    const nameCol = guessColumn(headers, NAME_WORDS, photoCol === 0 ? Math.min(1, headers.length - 1) : 0, photoCol);
+    let priceCol = headers.findIndex((h, i) => i !== photoCol && i !== oldCol && PRICE_WORDS.some(w => h.toLowerCase().includes(w)));
+    if (priceCol < 0) priceCol = numberCol;
+    if (priceCol === nameCol) priceCol = -1;
 
     const page = getCurrentPage();
     const saved = (page && page.labelColumns) || {};
+    const pick = (key, value) => (saved[key] !== undefined && saved[key] < headers.length ? saved[key] : value);
 
-    fillColumnSelect("labelNameCol", headers, saved.name !== undefined ? saved.name : nameCol, false);
-    fillColumnSelect("labelPriceCol", headers, saved.price !== undefined ? saved.price : priceCol, true);
-    fillColumnSelect("labelExtraCol", headers, saved.extra !== undefined ? saved.extra : -1, true);
+    fillColumnSelect("labelNameCol", headers, pick("name", nameCol), false);
+    fillColumnSelect("labelPriceCol", headers, pick("price", priceCol), true);
+    fillColumnSelect("labelOldCol", headers, pick("old", oldCol), true);
+    fillColumnSelect("labelExtraCol", headers, pick("extra", -1), true);
 
     document.getElementById("labelShop").value = labelSettings.shop || "";
+    document.getElementById("posterHeading").value = labelSettings.heading || "";
+    document.getElementById("posterFooter").value = labelSettings.footer || "";
     document.getElementById("labelTaka").checked = labelSettings.taka !== false;
+    document.getElementById("labelPhoto").checked = !!labelSettings.photo;
+    document.getElementById("offerOnly").checked = !!labelSettings.offerOnly;
     document.getElementById("labelCopies").value = String(labelSettings.copies || 1);
-    setLabelSize(labelSettings.size || "medium");
 
-    document.getElementById("labelsOverlay").classList.add("show");
-    document.getElementById("labelsSheet").classList.add("show");
+    document.getElementById("shopOverlay").classList.add("show");
+    document.getElementById("shopSheet").classList.add("show");
     document.body.classList.add("sheet-open");
+    setLabelSize(labelSettings.size || "medium", true);
+    setShopMode(mode || shopMode);
 }
 
-function closeLabels() {
-    document.getElementById("labelsOverlay").classList.remove("show");
-    document.getElementById("labelsSheet").classList.remove("show");
+/* kept so older buttons/links still work */
+function openLabels() { openShop("labels"); }
+function closeLabels() { closeShop(); }
+
+function closeShop() {
+    document.getElementById("shopOverlay").classList.remove("show");
+    document.getElementById("shopSheet").classList.remove("show");
     document.body.classList.remove("sheet-open");
+}
+
+function setShopMode(mode) {
+    shopMode = ["labels", "poster", "share"].includes(mode) ? mode : "labels";
+    const sheet = document.getElementById("shopSheet");
+    sheet.dataset.mode = shopMode;
+    document.querySelectorAll(".shop-modes button").forEach(b => b.classList.toggle("active", b.dataset.mode === shopMode));
+
+    const titles = { labels: "shopLabelsTitle", poster: "shopPosterTitle", share: "shopShareTitle" };
+    const intros = { labels: "labelIntro", poster: "posterIntro", share: "shareIntro" };
+    const actions = { labels: "printLabels", poster: "printPoster", share: "shareImage" };
+    document.getElementById("shopTitle").textContent = t(titles[shopMode]);
+    document.getElementById("shopIntro").textContent = t(intros[shopMode]);
+    document.getElementById("shopAction").textContent = t(actions[shopMode]);
+    document.getElementById("posterHeading").placeholder = shopMode === "poster" ? t("posterDefault") : t("shareDefault");
+    renderShopPreview();
 }
 
 function fillColumnSelect(id, headers, selected, allowNone) {
     const select = document.getElementById(id);
     select.innerHTML = "";
     if (allowNone) select.add(new Option(t("noneOption"), "-1"));
-    headers.forEach((h, i) => select.add(new Option(h || `${t("columnWord")} ${localDigits(i + 1)}`, String(i))));
-    const value = String(selected >= headers.length ? -1 : selected);
-    select.value = (!allowNone && value === "-1") ? "0" : value;
+    headers.forEach((h, i) => select.add(new Option(h || `${t("columnWord")} ${columnLetter(i)}`, String(i))));
+    let value = String(selected >= headers.length ? -1 : selected);
+    if (!allowNone && value === "-1") value = "0";
+    select.value = value;
 }
 
-function setLabelSize(size) {
+function setLabelSize(size, quiet) {
     labelSettings.size = LABEL_SIZES[size] ? size : "medium";
-    document.querySelectorAll(".size-choice button").forEach(b => {
-        b.classList.toggle("active", b.dataset.size === labelSettings.size);
-    });
-    renderLabelPreview();
+    document.querySelectorAll(".size-choice button").forEach(b => b.classList.toggle("active", b.dataset.size === labelSettings.size));
+    if (!quiet) renderShopPreview();
 }
 
-function collectLabels() {
+function withTaka(price) {
+    if (!price) return "";
+    return (labelSettings.taka && !/৳|টাকা|tk|taka/i.test(price)) ? "৳ " + price : price;
+}
+
+/* reads the current page into a list of items for labels / poster / picture */
+function collectItems() {
     const nameCol = parseInt(document.getElementById("labelNameCol").value);
     const priceCol = parseInt(document.getElementById("labelPriceCol").value);
+    const oldCol = parseInt(document.getElementById("labelOldCol").value);
     const extraCol = parseInt(document.getElementById("labelExtraCol").value);
 
     labelSettings.shop = document.getElementById("labelShop").value.trim();
+    labelSettings.heading = document.getElementById("posterHeading").value.trim();
+    labelSettings.footer = document.getElementById("posterFooter").value.trim();
     labelSettings.taka = document.getElementById("labelTaka").checked;
+    labelSettings.photo = document.getElementById("labelPhoto").checked;
+    labelSettings.offerOnly = document.getElementById("offerOnly").checked;
     labelSettings.copies = parseInt(document.getElementById("labelCopies").value) || 1;
     saveLabelSettings();
 
     const page = getCurrentPage();
-    if (page) { page.labelColumns = { name: nameCol, price: priceCol, extra: extraCol }; savePages(); }
+    if (page) { page.labelColumns = { name: nameCol, price: priceCol, old: oldCol, extra: extraCol }; savePages(); }
 
-    const labels = [];
+    const photoCol = photoColumnIndex();
+    const items = [];
     table.querySelectorAll("tbody tr").forEach(row => {
         const name = cellText(row.cells[nameCol]);
         if (!name) return;
-        let price = priceCol >= 0 ? cellText(row.cells[priceCol]) : "";
-        if (price && labelSettings.taka && !/৳|টাকা|tk|taka/i.test(price)) price = "৳ " + price;
-        const extra = extraCol >= 0 ? cellText(row.cells[extraCol]) : "";
-        for (let i = 0; i < labelSettings.copies; i++) labels.push({ name, price, extra });
+        const priceText = priceCol >= 0 ? cellText(row.cells[priceCol]) : "";
+        const oldText = oldCol >= 0 ? cellText(row.cells[oldCol]) : "";
+        const price = parseNumber(priceText), old = parseNumber(oldText);
+        const offer = price !== null && old !== null && old > price;
+        const img = photoCol >= 0 && row.cells[photoCol] ? row.cells[photoCol].querySelector("img") : null;
+        items.push({
+            name,
+            price: withTaka(priceText),
+            old: offer ? withTaka(oldText) : "",
+            off: offer ? Math.round((old - price) / old * 100) : 0,
+            extra: extraCol >= 0 ? cellText(row.cells[extraCol]) : "",
+            photo: img ? img.src : ""
+        });
     });
-    return labels;
+    return items;
 }
 
-function labelHTML(label) {
+function labelHTML(item) {
     const shop = labelSettings.shop ? `<div class="lb-shop">${escapeHTML(labelSettings.shop)}</div>` : "";
-    const extra = label.extra ? `<div class="lb-extra">${escapeHTML(label.extra)}</div>` : "";
-    const price = label.price ? `<div class="lb-price">${escapeHTML(label.price)}</div>` : "";
-    return `<div class="lb">${shop}<div class="lb-name">${escapeHTML(label.name)}</div>${price}${extra}</div>`;
+    const photo = labelSettings.photo && item.photo ? `<img class="lb-photo" src="${escapeHTML(item.photo)}" alt="">` : "";
+    const badge = item.off ? `<div class="lb-badge">${escapeHTML(t("offBadge")(localDigits(item.off)))}</div>` : "";
+    const old = item.old ? `<div class="lb-old">${escapeHTML(item.old)}</div>` : "";
+    const price = item.price ? `<div class="lb-price">${escapeHTML(item.price)}</div>` : "";
+    const extra = item.extra ? `<div class="lb-extra">${escapeHTML(item.extra)}</div>` : "";
+    return `<div class="lb${item.off ? " offer" : ""}">${badge}${shop}${photo}<div class="lb-name">${escapeHTML(item.name)}</div>${old}${price}${extra}</div>`;
 }
 
-function renderLabelPreview() {
-    const labels = collectLabels();
-    const preview = document.getElementById("labelPreview");
+function posterHTML(items) {
+    const heading = labelSettings.heading || t("posterDefault");
+    const shop = labelSettings.shop ? `<div class="ps-shop">${escapeHTML(labelSettings.shop)}</div>` : "";
+    const footer = labelSettings.footer ? `<div class="ps-footer">${escapeHTML(labelSettings.footer)}</div>` : "";
+    const rows = items.slice(0, 14).map(item => {
+        const photo = labelSettings.photo && item.photo ? `<img src="${escapeHTML(item.photo)}" alt="">` : "";
+        const badge = item.off ? `<span class="ps-badge">${escapeHTML(t("offBadge")(localDigits(item.off)))}</span>` : "";
+        const old = item.old ? `<s>${escapeHTML(item.old)}</s>` : "";
+        return `<div class="ps-row">${photo}<span class="ps-name">${escapeHTML(item.name)} ${badge}</span><span class="ps-price">${old}<b>${escapeHTML(item.price)}</b></span></div>`;
+    }).join("");
+    return `<div class="poster">${shop}<div class="ps-heading">${escapeHTML(heading)}</div><div class="ps-date">${escapeHTML(longToday())}</div><div class="ps-list">${rows}</div>${footer}</div>`;
+}
+
+function shopItems() {
+    let items = collectItems();
+    if (shopMode !== "labels" && labelSettings.offerOnly) items = items.filter(i => i.off);
+    return items;
+}
+
+function renderShopPreview() {
+    const items = shopItems();
+    const preview = document.getElementById("shopPreview");
     const count = document.getElementById("labelCount");
-    const perPage = LABEL_SIZES[labelSettings.size].perPage;
 
-    preview.className = `label-preview labels-${labelSettings.size}`;
-
-    if (!labels.length) {
-        count.textContent = t("labelEmpty");
+    if (!items.length) {
+        count.textContent = labelSettings.offerOnly && shopMode !== "labels" ? t("noOffers") : t("labelEmpty");
         preview.innerHTML = "";
+        preview.className = "shop-preview";
         return;
     }
 
-    count.textContent = t("labelCount")(localDigits(labels.length), localDigits(Math.ceil(labels.length / perPage)));
-    const shown = labels.slice(0, 12).map(labelHTML).join("");
-    const more = labels.length > 12 ? `<div class="lb-more">${escapeHTML(t("labelMore")(localDigits(labels.length - 12)))}</div>` : "";
-    preview.innerHTML = shown + more;
+    if (shopMode === "labels") {
+        const all = [];
+        items.forEach(i => { for (let k = 0; k < labelSettings.copies; k++) all.push(i); });
+        const perPage = LABEL_SIZES[labelSettings.size].perPage;
+        count.textContent = t("labelCount")(localDigits(all.length), localDigits(Math.ceil(all.length / perPage)));
+        preview.className = `shop-preview labels-preview labels-${labelSettings.size}`;
+        preview.innerHTML = all.slice(0, 12).map(labelHTML).join("") +
+            (all.length > 12 ? `<div class="lb-more">${escapeHTML(t("labelMore")(localDigits(all.length - 12)))}</div>` : "");
+    } else if (shopMode === "poster") {
+        count.textContent = items.length > 14 ? t("posterTooMany")(localDigits(items.length)) : t("posterCount")(localDigits(items.length));
+        preview.className = "shop-preview poster-preview";
+        preview.innerHTML = posterHTML(items);
+    } else {
+        count.textContent = t("shareCount")(localDigits(items.length));
+        preview.className = "shop-preview share-preview";
+        preview.innerHTML = "";
+        drawPriceListImage(items).then(canvas => {
+            canvas.className = "share-canvas";
+            preview.innerHTML = "";
+            preview.appendChild(canvas);
+        });
+    }
 }
 
-function printLabels() {
-    const labels = collectLabels();
-    if (!labels.length) { showToast(t("labelEmpty"), true); return; }
+function shopAction() {
+    if (shopMode === "labels") printLabels();
+    else if (shopMode === "poster") printPoster();
+    else sharePriceList();
+}
 
-    const area = document.getElementById("labelPrintArea");
-    area.className = `label-print-area labels-${labelSettings.size}`;
-    area.innerHTML = labels.map(labelHTML).join("");
-
-    document.body.classList.add("printing-labels");
+function printWithArea(html, className) {
+    const area = document.getElementById("printArea");
+    area.className = `print-area ${className}`;
+    area.innerHTML = html;
+    document.body.classList.add("printing-special");
     const cleanup = () => {
-        document.body.classList.remove("printing-labels");
+        document.body.classList.remove("printing-special");
         window.removeEventListener("afterprint", cleanup);
     };
     window.addEventListener("afterprint", cleanup);
     window.print();
     setTimeout(cleanup, 1500);
+}
+
+function printLabels() {
+    const items = collectItems();
+    if (!items.length) { showToast(t("labelEmpty"), true); return; }
+    const all = [];
+    items.forEach(i => { for (let k = 0; k < labelSettings.copies; k++) all.push(i); });
+    printWithArea(all.map(labelHTML).join(""), `labels-print labels-${labelSettings.size}`);
+}
+
+function printPoster() {
+    const items = shopItems();
+    if (!items.length) { showToast(t("labelEmpty"), true); return; }
+    printWithArea(posterHTML(items), "poster-print");
+}
+
+/* ---------- price list picture for WhatsApp / Facebook ---------- */
+
+function loadImg(src) {
+    return new Promise(resolve => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+    });
+}
+
+function fitText(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let s = text;
+    while (s.length > 1 && ctx.measureText(s + "…").width > maxWidth) s = s.slice(0, -1);
+    return s + "…";
+}
+
+async function drawPriceListImage(items) {
+    const W = 1080, pad = 60, rowH = labelSettings.photo ? 120 : 92;
+    const list = items.slice(0, 40);
+    const headH = 300, footH = labelSettings.footer ? 150 : 90;
+    const H = headH + list.length * rowH + footH;
+    const font = '"Hind Siliguri", "Noto Sans Bengali", sans-serif';
+
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return canvas;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    // header band
+    ctx.fillStyle = "#1e6b45";
+    ctx.fillRect(0, 0, W, headH - 40);
+    ctx.fillStyle = "#ffd23f";
+    ctx.fillRect(0, headH - 40, W, 10);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = `600 40px ${font}`;
+    if (labelSettings.shop) ctx.fillText(fitText(ctx, labelSettings.shop, W - 2 * pad), W / 2, 80);
+    ctx.font = `700 72px ${font}`;
+    ctx.fillText(fitText(ctx, labelSettings.heading || t("shareDefault"), W - 2 * pad), W / 2, labelSettings.shop ? 165 : 140);
+    ctx.font = `400 32px ${font}`;
+    ctx.fillText(longToday(), W / 2, labelSettings.shop ? 218 : 200);
+
+    // rows
+    const images = await Promise.all(list.map(i => loadImg(labelSettings.photo ? i.photo : "")));
+    let y = headH;
+    list.forEach((item, i) => {
+        if (i % 2 === 1) { ctx.fillStyle = "#f3f7f4"; ctx.fillRect(0, y, W, rowH); }
+        let x = pad;
+        const img = images[i];
+        if (img) {
+            const s = rowH - 20;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y + 10, s, s);
+            ctx.clip();
+            const r = Math.max(s / img.width, s / img.height);
+            ctx.drawImage(img, x + (s - img.width * r) / 2, y + 10 + (s - img.height * r) / 2, img.width * r, img.height * r);
+            ctx.restore();
+            x += s + 24;
+        }
+
+        const mid = y + rowH / 2 + 14;
+        ctx.textAlign = "right";
+        ctx.fillStyle = item.off ? "#c0261b" : "#111827";
+        ctx.font = `700 44px ${font}`;
+        const price = item.price || "";
+        ctx.fillText(price, W - pad, mid);
+        let priceLeft = W - pad - ctx.measureText(price).width - 20;
+
+        if (item.old) {
+            ctx.font = `400 32px ${font}`;
+            ctx.fillStyle = "#6b7280";
+            const ow = ctx.measureText(item.old).width;
+            ctx.fillText(item.old, priceLeft, mid);
+            ctx.fillRect(priceLeft - ow, mid - 11, ow, 3);
+            priceLeft -= ow + 20;
+        }
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#111827";
+        ctx.font = `500 40px ${font}`;
+        let name = item.name;
+        let badgeW = 0;
+        if (item.off) {
+            const badge = t("offBadge")(localDigits(item.off));
+            ctx.font = `700 26px ${font}`;
+            badgeW = ctx.measureText(badge).width + 24;
+            ctx.font = `500 40px ${font}`;
+        }
+        name = fitText(ctx, name, priceLeft - x - badgeW - 20);
+        ctx.fillText(name, x, mid);
+
+        if (item.off) {
+            const nx = x + ctx.measureText(name).width + 14;
+            const badge = t("offBadge")(localDigits(item.off));
+            ctx.fillStyle = "#c0261b";
+            ctx.fillRect(nx, mid - 34, badgeW, 40);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `700 26px ${font}`;
+            ctx.fillText(badge, nx + 12, mid - 5);
+        }
+
+        ctx.fillStyle = "#e5e7eb";
+        ctx.fillRect(pad, y + rowH - 2, W - 2 * pad, 2);
+        y += rowH;
+    });
+
+    // footer
+    ctx.fillStyle = "#1e6b45";
+    ctx.fillRect(0, H - footH + 20, W, footH - 20);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = `500 34px ${font}`;
+    if (labelSettings.footer) ctx.fillText(fitText(ctx, labelSettings.footer, W - 2 * pad), W / 2, H - footH + 80);
+    ctx.font = `400 24px ${font}`;
+    ctx.globalAlpha = 0.8;
+    ctx.fillText(t("appName"), W / 2, H - 24);
+    ctx.globalAlpha = 1;
+
+    return canvas;
+}
+
+async function sharePriceList() {
+    const items = shopItems();
+    if (!items.length) { showToast(t("labelEmpty"), true); return; }
+
+    const canvas = await drawPriceListImage(items);
+    const name = `${fileSafeName(labelSettings.shop || pageTitle.value || "price-list")}_${isoToday()}.png`;
+
+    canvas.toBlob(async blob => {
+        if (!blob) { showToast(t("shareFailed"), true); return; }
+        const file = new File([blob], name, { type: "image/png" });
+
+        try {
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: labelSettings.heading || t("shareDefault") });
+                return;
+            }
+        } catch (error) {
+            if (error && error.name === "AbortError") return;
+        }
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+        showToast(t("shareSaved"), true);
+    }, "image/png");
 }
 
 
@@ -1664,7 +2492,7 @@ function openExcelFile(event) {
 
 function printTable() {
     saveCurrentPage(true);
-    document.body.classList.remove("printing-labels");
+    document.body.classList.remove("printing-special");
     document.body.dataset.printDate = `${t("printedOn")}: ${todayString()}`;
     window.print();
 }
@@ -1731,18 +2559,23 @@ function restoreBackup(event) {
 function sanitizeTableHTML(html) {
     const doc = new DOMParser().parseFromString(`<table>${html}</table>`, "text/html");
     const tbl = doc.querySelector("table");
-    const allowed = new Set(["THEAD", "TBODY", "TR", "TH", "TD", "BR", "B", "STRONG", "I", "U", "DIV", "SPAN", "FONT"]);
+    const allowed = new Set(["THEAD", "TBODY", "TR", "TH", "TD", "BR", "B", "STRONG", "I", "U", "DIV", "SPAN", "FONT", "IMG"]);
 
     tbl.querySelectorAll("*").forEach(el => {
         if (!allowed.has(el.tagName)) { el.remove(); return; }
+        if (el.tagName === "IMG" && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(el.getAttribute("src") || "")) { el.remove(); return; }
         Array.from(el.attributes).forEach(attr => {
             const name = attr.name.toLowerCase();
-            const keep = name === "style" || name === "contenteditable" || name === "data-fs";
-            if (!keep || /url\s*\(|expression|javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
+            const keep = name === "style" || name === "contenteditable" || name === "data-fs" ||
+                (name === "src" && el.tagName === "IMG") ||
+                (name === "class" && /^(photo-cell|thumb)$/.test(attr.value));
+            if (!keep || (name !== "src" && /url\s*\(|expression|javascript:/i.test(attr.value))) el.removeAttribute(attr.name);
         });
     });
     tbl.querySelectorAll("tfoot").forEach(el => el.remove());
-    tbl.querySelectorAll("th, td").forEach(cell => cell.setAttribute("contenteditable", "true"));
+    tbl.querySelectorAll("th, td").forEach(cell => {
+        cell.setAttribute("contenteditable", cell.classList.contains("photo-cell") ? "false" : "true");
+    });
     return tbl.innerHTML;
 }
 
@@ -1760,7 +2593,7 @@ const NAME_PAIRS = [
     ["মোট টাকা", "Total"], ["নাম", "Name"], ["মোবাইল", "Mobile"], ["বাকি", "Due"],
     ["জমা", "Paid"], ["খরচের বিবরণ", "Expense details"], ["টাকা", "Amount"],
     ["নাম ছাড়া পাতা", "Untitled page"], ["বিক্রি", "Sales"], ["বাকির খাতা", "Credit book"],
-    ["খরচ", "Expenses"], ["পণ্য", "Product"]
+    ["খরচ", "Expenses"], ["পণ্য", "Product"], ["ছবি", "Photo"], ["আগের দাম", "Old price"]
 ];
 const EXTRA_EN = { "new column": "নতুন কলাম", "untitled page": "নাম ছাড়া পাতা", "item": "জিনিসের নাম", "expense": "খরচ" };
 
@@ -1848,11 +2681,11 @@ function applyLanguage() {
     document.title = lang === "bn" ? "রশিদ নোটস" : "Rashid Notes";
     pageTitle.placeholder = t("currentPage");
 
-    updateToolbarToggle();
+    updateEntryBar();
     refreshTotals();
     if (pages.length) renderPages();
     if (searchInput.value.trim()) runSearch();
-    if (document.getElementById("labelsSheet").classList.contains("show")) openLabels();
+    if (document.getElementById("shopSheet").classList.contains("show")) openShop(shopMode);
 }
 
 function setLanguage(value) {
@@ -1875,7 +2708,7 @@ document.addEventListener("keydown", event => {
 });
 
 function startApp() {
-    if (store.getItem(STORAGE_TOOLBAR) === "true") document.body.classList.add("toolbar-hidden");
+    showTab(store.getItem(STORAGE_TAB) || "home");
     applyLanguage();
     loadPages();
     translateDefaultNames();
