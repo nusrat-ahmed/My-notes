@@ -20,199 +20,282 @@
 <div class="app">
 
     <!-- HEADER -->
-    <header class="topbar">
+    <header class="app-header">
         <div class="brand">
-            <span class="logo">📒</span>
-            <div>
-                <h1 data-i18n="appName">রশিদ নোটস</h1>
-                <div id="todayText" class="today"></div>
-            </div>
+            <h1 data-i18n="appName">📒 রশিদ নোটস</h1>
+            <p class="subtitle" data-i18n="subtitle">সহজে হিসাব লিখুন, সংরক্ষণ করুন ও Print করুন</p>
+            <div id="todayText" class="today"></div>
         </div>
-        <button id="langBtn" class="lang-btn" onclick="toggleLanguage()">English</button>
+        <div class="lang-switch" role="group" aria-label="Language">
+            <button id="langBn" onclick="setLanguage('bn')">বাংলা</button>
+            <button id="langEn" onclick="setLanguage('en')">English</button>
+        </div>
     </header>
 
     <!-- PAGES -->
-    <section class="card">
-        <div class="card-title" data-i18n="myPages">📚 আমার পাতাগুলো</div>
+    <section class="pages-section">
+        <div class="pages-header">
+            <div class="section-title" data-i18n="myPages">📚 আমার পাতা</div>
+            <button onclick="createNewPage()" class="new-page-button">＋ <span data-i18n="newPage">নতুন পাতা</span></button>
+        </div>
         <div id="pagesList" class="pages-list"></div>
-        <button class="btn btn-outline wide" onclick="openNewPage()">
-            ＋ <span data-i18n="newPage">নতুন পাতা</span>
-        </button>
-    </section>
-
-    <!-- SEARCH -->
-    <section class="search-box">
-        <input id="searchInput" type="search" autocomplete="off"
-               data-i18n-placeholder="searchPlaceholder"
-               placeholder="🔍 খুঁজুন (নাম, জিনিস, টাকা...)"
-               oninput="runSearch()">
+        <input id="searchInput" class="search-input" type="search" autocomplete="off"
+               data-i18n-placeholder="searchPlaceholder" placeholder="🔍 সব পাতায় খুঁজুন" oninput="runSearch()">
         <div id="searchResults" class="search-results"></div>
     </section>
 
-    <!-- CURRENT PAGE -->
-    <section class="page-head">
-        <label for="pageTitle" data-i18n="pageName">পাতার নাম</label>
+    <!-- PRICE LABEL SHORTCUT -->
+    <button class="label-cta" onclick="openLabels()">
+        <span class="ico">🏷️</span>
+        <span>
+            <b data-i18n="labelCta">দামের লেবেল বানান ও প্রিন্ট করুন</b>
+            <small data-i18n="labelCtaDesc">জিনিসের নাম আর দাম দিয়ে কেটে লাগানোর মতো লেবেল</small>
+        </span>
+    </button>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar-top">
+        <button id="toolbarToggle" class="toolbar-toggle" onclick="toggleToolbar()"></button>
+    </div>
+
+    <section id="toolbar" class="toolbar-section">
+
+        <!-- TABLE (same buttons as before) -->
+        <div class="toolbar-group">
+            <div class="group-label" data-i18n="grpTable">📋 টেবিল</div>
+            <div class="button-row">
+                <button onclick="addRow()" data-i18n="addRow">＋ লাইন</button>
+                <button onclick="addColumn()" data-i18n="addColumn">＋ কলাম</button>
+                <button onclick="deleteRow()" class="danger-button" data-i18n="deleteRow">− লাইন</button>
+                <button onclick="deleteColumn()" class="danger-button" data-i18n="deleteColumn">− কলাম</button>
+            </div>
+        </div>
+
+        <!-- EDIT (new, like Excel) -->
+        <div class="toolbar-group">
+            <div class="group-label" data-i18n="grpEdit">✏️ এডিট</div>
+            <div class="button-row">
+                <button onclick="undo()" data-i18n="undo">↩️ আগের মতো</button>
+                <button onclick="redo()" data-i18n="redo">↪️ আবার করুন</button>
+                <button onclick="insertRow('above')" data-i18n="rowAbove">⬆️ উপরে লাইন</button>
+                <button onclick="insertRow('below')" data-i18n="rowBelow">⬇️ নিচে লাইন</button>
+                <button onclick="moveRow(-1)" data-i18n="moveUp">🔼 লাইন উপরে নিন</button>
+                <button onclick="moveRow(1)" data-i18n="moveDown">🔽 লাইন নিচে নিন</button>
+                <button onclick="duplicateRow()" data-i18n="duplicateRow">📑 লাইন কপি</button>
+                <button onclick="insertColumn('left')" data-i18n="colLeft">⬅️ বামে কলাম</button>
+                <button onclick="insertColumn('right')" data-i18n="colRight">➡️ ডানে কলাম</button>
+                <button onclick="sortByColumn()" data-i18n="sort">🔤 সাজান</button>
+                <button onclick="clearCell()" data-i18n="clearCell">🧹 ঘর খালি</button>
+                <button onclick="insertToday()" data-i18n="insertDate">📅 আজকের তারিখ</button>
+            </div>
+            <p class="group-help" data-i18n="editHelp">আগে যে লাইন বা কলামে কাজ করবেন তার একটা ঘরে টাচ করুন।</p>
+        </div>
+
+        <!-- SIZE (same as before) -->
+        <div class="toolbar-group">
+            <div class="group-label" data-i18n="grpSize">📐 মাপ</div>
+            <div class="size-controls">
+                <label class="size-select-label">
+                    <span data-i18n="colWidth">↔️ কলাম:</span>
+                    <select id="columnWidthSelect" onchange="changeColumnWidth()">
+                        <option value="" data-i18n="choose">বাছুন</option>
+                        <option value="80" data-i18n="cw80">ছোট — 80 px</option>
+                        <option value="120" data-i18n="cw120">মাঝারি — 120 px</option>
+                        <option value="180" data-i18n="cw180">বড় — 180 px</option>
+                        <option value="250" data-i18n="cw250">অনেক বড় — 250 px</option>
+                        <option value="300" data-i18n="cw300">সবচেয়ে বড় — 300 px</option>
+                    </select>
+                </label>
+                <label class="size-select-label">
+                    <span data-i18n="rowHeight">↕️ লাইন:</span>
+                    <select id="rowHeightSelect" onchange="changeRowHeight()">
+                        <option value="" data-i18n="choose">বাছুন</option>
+                        <option value="35" data-i18n="rh35">ছোট — 35 px</option>
+                        <option value="45" data-i18n="rh45">সাধারণ — 45 px</option>
+                        <option value="60" data-i18n="rh60">মাঝারি — 60 px</option>
+                        <option value="80" data-i18n="rh80">বড় — 80 px</option>
+                        <option value="100" data-i18n="rh100">অনেক বড় — 100 px</option>
+                        <option value="150" data-i18n="rh150">সবচেয়ে বড় — 150 px</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <!-- FONT (same as before + italic, underline, align) -->
+        <div class="toolbar-group">
+            <div class="group-label" data-i18n="grpFont">🔤 লেখা</div>
+            <div class="font-controls">
+                <label class="font-select-label">
+                    <span data-i18n="pageFont">পুরো পাতার লেখা:</span>
+                    <select id="pageFontSize" onchange="changePageFontSize()">
+                        <option value="" data-i18n="choose">বাছুন</option>
+                        <option value="12">12 px</option>
+                        <option value="14">14 px</option>
+                        <option value="16">16 px</option>
+                        <option value="18">18 px</option>
+                        <option value="20">20 px</option>
+                        <option value="22">22 px</option>
+                        <option value="24">24 px</option>
+                        <option value="26">26 px</option>
+                        <option value="28">28 px</option>
+                        <option value="32">32 px</option>
+                    </select>
+                </label>
+                <div class="button-row">
+                    <button onclick="decreaseFontSize()" class="font-button">A−</button>
+                    <button onclick="increaseFontSize()" class="font-button">A+</button>
+                    <button onclick="toggleBold()" class="style-button bold-button" id="boldBtn">B</button>
+                    <button onclick="toggleItalic()" class="style-button italic-button" id="italicBtn">I</button>
+                    <button onclick="toggleUnderline()" class="style-button underline-button" id="underlineBtn">U</button>
+                    <button onclick="setAlign('left')" class="style-button" data-i18n-title="alignLeft" title="বামে">⇤</button>
+                    <button onclick="setAlign('center')" class="style-button" data-i18n-title="alignCenter" title="মাঝে">↔</button>
+                    <button onclick="setAlign('right')" class="style-button" data-i18n-title="alignRight" title="ডানে">⇥</button>
+                </div>
+            </div>
+            <p class="group-help" data-i18n="fontHelp">A− / A+ / B / I / U, লেখা সাজানো আর রং শুধু যে ঘরে টাচ করেছেন সেটায় লাগে।</p>
+        </div>
+
+        <!-- COLOR (new) -->
+        <div class="toolbar-group">
+            <div class="group-label" data-i18n="grpColor">🎨 রং</div>
+            <div class="color-row">
+                <span data-i18n="textColor">লেখার রং:</span>
+                <button class="swatch" style="--c:#1f2933" onclick="setTextColor('')" aria-label="Black"></button>
+                <button class="swatch" style="--c:#c0261b" onclick="setTextColor('#c0261b')" aria-label="Red"></button>
+                <button class="swatch" style="--c:#1d4ed8" onclick="setTextColor('#1d4ed8')" aria-label="Blue"></button>
+                <button class="swatch" style="--c:#15803d" onclick="setTextColor('#15803d')" aria-label="Green"></button>
+            </div>
+            <div class="color-row">
+                <span data-i18n="fillColor">ঘরের রং:</span>
+                <button class="swatch none" onclick="setFillColor('')" aria-label="None">✕</button>
+                <button class="swatch" style="--c:#fff3a3" onclick="setFillColor('#fff3a3')" aria-label="Yellow"></button>
+                <button class="swatch" style="--c:#c9f2d3" onclick="setFillColor('#c9f2d3')" aria-label="Green"></button>
+                <button class="swatch" style="--c:#ffd6dc" onclick="setFillColor('#ffd6dc')" aria-label="Pink"></button>
+                <button class="swatch" style="--c:#d4e6ff" onclick="setFillColor('#d4e6ff')" aria-label="Blue"></button>
+            </div>
+        </div>
+
+        <!-- MORE (same as before + new) -->
+        <div class="toolbar-group">
+            <div class="group-label" data-i18n="grpMore">📦 আরও</div>
+            <div class="button-row">
+                <button onclick="downloadExcel()" data-i18n="excel">📥 Excel</button>
+                <button onclick="printTable()" data-i18n="print">🖨️ Print A4</button>
+                <button onclick="toggleTotals()" id="totalsBtn" data-i18n="totals">∑ মোট দেখান</button>
+                <button onclick="document.getElementById('excelInput').click()" data-i18n="openExcel">📤 Excel খুলুন</button>
+                <button onclick="downloadBackup()" data-i18n="backup">💾 ব্যাকআপ</button>
+                <button onclick="document.getElementById('restoreInput').click()" data-i18n="restore">📂 ব্যাকআপ ফেরত</button>
+                <button onclick="copyCurrentPage()" data-i18n="copyPage">📄 পাতার কপি</button>
+                <button onclick="toggleSettings()" class="settings-button" data-i18n="settings">⚙️ Settings</button>
+            </div>
+            <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" hidden onchange="openExcelFile(event)">
+            <input type="file" id="restoreInput" accept=".json,application/json" hidden onchange="restoreBackup(event)">
+        </div>
+
+    </section>
+
+    <!-- SETTINGS (same as before) -->
+    <div id="settingsPanel" class="settings-panel">
+        <div class="settings-title" data-i18n="settingsTitle">⚙️ টেবিল Settings</div>
+        <label class="setting-option">
+            <input type="checkbox" id="resizeMode" onchange="toggleResizeMode()">
+            <span data-i18n="resizeLabel">হাত দিয়ে টেনে কলাম ও লাইনের মাপ বদলান</span>
+        </label>
+        <div class="settings-help" data-i18n="resizeHelp">Resize Mode ON করলে table-এর পাশে ↔️ এবং ↕️ handle দেখা যাবে।</div>
+        <button onclick="toggleSettings()" class="done-button" data-i18n="done">ঠিক আছে</button>
+    </div>
+
+    <!-- CURRENT PAGE (same as before) -->
+    <section class="current-page">
+        <div class="page-title-label" data-i18n="currentPage">এখনকার পাতা</div>
         <input id="pageTitle" type="text" oninput="changePageTitle()">
     </section>
-
-    <!-- MAIN ACTIONS -->
-    <section class="actions">
-        <button class="action primary" onclick="addRow()">
-            <span class="ico">➕</span><span data-i18n="addRow">নতুন লাইন</span>
-        </button>
-        <button class="action" onclick="insertToday()">
-            <span class="ico">📅</span><span data-i18n="insertDate">আজকের তারিখ</span>
-        </button>
-        <button class="action" onclick="printTable()">
-            <span class="ico">🖨️</span><span data-i18n="print">প্রিন্ট</span>
-        </button>
-        <button class="action" onclick="openMore()">
-            <span class="ico">⚙️</span><span data-i18n="more">আরও</span>
-        </button>
-    </section>
-
-    <p class="hint" data-i18n="hint">যে ঘরে লিখতে চান সেখানে টাচ করুন। টাকার কলামের মোট নিচে নিজে থেকেই হিসাব হবে।</p>
 
     <!-- TABLE -->
     <div class="table-container">
         <table id="notesTable">
             <thead>
                 <tr>
-                    <th contenteditable="true">তারিখ</th>
-                    <th contenteditable="true">বিবরণ</th>
-                    <th contenteditable="true">পরিমাণ</th>
-                    <th contenteditable="true">দর</th>
-                    <th contenteditable="true">মোট টাকা</th>
+                    <th contenteditable="true">জিনিসের নাম</th>
+                    <th contenteditable="true">দাম</th>
+                    <th contenteditable="true">কলাম ৩</th>
+                    <th contenteditable="true">কলাম ৪</th>
                 </tr>
             </thead>
             <tbody>
-                <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
-                <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
-                <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+                <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+                <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+                <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
             </tbody>
         </table>
     </div>
 
-    <div id="balanceBox" class="balance-box"></div>
+    <button class="add-row-big" onclick="addRow()">＋ <span data-i18n="addRowBig">নতুন লাইন</span></button>
 
-    <button class="btn btn-big-add wide" onclick="addRow()">
-        ➕ <span data-i18n="addRow">নতুন লাইন</span>
-    </button>
-
-    <p class="bottom-info" data-i18n="autoSave">💾 সব লেখা নিজে থেকেই এই ফোনে সেভ হয়।</p>
+    <div class="bottom-info" data-i18n="autoSave">💾 লেখা এবং পাতার settings নিজে থেকেই save হয়</div>
 
 </div>
 
-<!-- SAVE / MESSAGE TOAST -->
+<!-- PRICE LABEL SHEET -->
+<div id="labelsOverlay" class="overlay" onclick="closeLabels()"></div>
+<div id="labelsSheet" class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+        <h2 data-i18n="labelTitle">🏷️ দামের লেবেল</h2>
+        <button class="close-btn" onclick="closeLabels()" aria-label="Close">✕</button>
+    </div>
+
+    <p class="small" data-i18n="labelIntro">এই পাতার প্রতিটা লাইন থেকে একটা করে লেবেল হবে। প্রিন্ট করে দাগ বরাবর কেটে জিনিসের সামনে লাগান।</p>
+
+    <div class="label-form">
+        <label class="field">
+            <span data-i18n="labelNameCol">নাম কোন কলামে?</span>
+            <select id="labelNameCol" onchange="renderLabelPreview()"></select>
+        </label>
+        <label class="field">
+            <span data-i18n="labelPriceCol">দাম কোন কলামে?</span>
+            <select id="labelPriceCol" onchange="renderLabelPreview()"></select>
+        </label>
+        <label class="field">
+            <span data-i18n="labelExtraCol">আর কিছু দেখাবেন? (যেমন: প্রতি কেজি)</span>
+            <select id="labelExtraCol" onchange="renderLabelPreview()"></select>
+        </label>
+        <label class="field">
+            <span data-i18n="labelShop">দোকানের নাম (না দিলেও চলবে)</span>
+            <input id="labelShop" type="text" oninput="renderLabelPreview()">
+        </label>
+    </div>
+
+    <div class="field">
+        <span data-i18n="labelSize">লেবেলের মাপ</span>
+        <div class="size-choice">
+            <button data-size="small" onclick="setLabelSize('small')"><b data-i18n="sizeSmall">ছোট</b><small data-i18n="sizeSmallDesc">এক পাতায় ২৪টি</small></button>
+            <button data-size="medium" onclick="setLabelSize('medium')"><b data-i18n="sizeMedium">মাঝারি</b><small data-i18n="sizeMediumDesc">এক পাতায় ১৫টি</small></button>
+            <button data-size="large" onclick="setLabelSize('large')"><b data-i18n="sizeLarge">বড়</b><small data-i18n="sizeLargeDesc">এক পাতায় ৮টি</small></button>
+        </div>
+    </div>
+
+    <div class="label-options">
+        <label class="check"><input type="checkbox" id="labelTaka" checked onchange="renderLabelPreview()"><span data-i18n="labelTaka">দামের আগে ৳ চিহ্ন</span></label>
+        <label class="field inline">
+            <span data-i18n="labelCopies">প্রতিটা কয়বার?</span>
+            <select id="labelCopies" onchange="renderLabelPreview()">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="10">10</option>
+            </select>
+        </label>
+    </div>
+
+    <div id="labelCount" class="label-count"></div>
+    <div id="labelPreview" class="label-preview"></div>
+
+    <button class="print-labels-btn" onclick="printLabels()" data-i18n="printLabels">🖨️ লেবেল প্রিন্ট করুন</button>
+</div>
+
+<!-- What actually gets printed for labels -->
+<div id="labelPrintArea" class="label-print-area" aria-hidden="true"></div>
+
+<!-- TOAST -->
 <div id="toast" class="toast"></div>
-
-<!-- NEW PAGE SHEET -->
-<div id="newPageOverlay" class="overlay" onclick="closeSheet('newPage')"></div>
-<div id="newPageSheet" class="sheet" role="dialog" aria-modal="true">
-    <div class="sheet-head">
-        <h2 data-i18n="newPageTitle">কোন ধরনের পাতা?</h2>
-        <button class="close-btn" onclick="closeSheet('newPage')" aria-label="Close">✕</button>
-    </div>
-    <div class="template-list">
-        <button class="template" onclick="createNewPage('sale')">
-            <span class="ico">🛒</span>
-            <span><b data-i18n="tplSale">বিক্রির হিসাব</b><small data-i18n="tplSaleDesc">তারিখ, জিনিস, পরিমাণ, দর, মোট</small></span>
-        </button>
-        <button class="template" onclick="createNewPage('due')">
-            <span class="ico">📕</span>
-            <span><b data-i18n="tplDue">বাকির খাতা</b><small data-i18n="tplDueDesc">তারিখ, নাম, মোবাইল, বাকি, জমা</small></span>
-        </button>
-        <button class="template" onclick="createNewPage('expense')">
-            <span class="ico">💸</span>
-            <span><b data-i18n="tplExpense">খরচের হিসাব</b><small data-i18n="tplExpenseDesc">তারিখ, খরচের বিবরণ, টাকা</small></span>
-        </button>
-        <button class="template" onclick="createNewPage('blank')">
-            <span class="ico">📄</span>
-            <span><b data-i18n="tplBlank">খালি পাতা</b><small data-i18n="tplBlankDesc">নিজের মতো কলাম বানান</small></span>
-        </button>
-    </div>
-</div>
-
-<!-- MORE SHEET -->
-<div id="moreOverlay" class="overlay" onclick="closeSheet('more')"></div>
-<div id="moreSheet" class="sheet" role="dialog" aria-modal="true">
-    <div class="sheet-head">
-        <h2 data-i18n="moreTitle">আরও অপশন</h2>
-        <button class="close-btn" onclick="closeSheet('more')" aria-label="Close">✕</button>
-    </div>
-
-    <div class="sheet-group">
-        <h3 data-i18n="grpTable">লাইন ও কলাম</h3>
-        <div class="grid">
-            <button class="btn" onclick="addColumn()" data-i18n="addColumn">➕ কলাম যোগ</button>
-            <button class="btn danger" onclick="deleteRow()" data-i18n="deleteRow">🗑️ লাইন মুছুন</button>
-            <button class="btn danger" onclick="deleteColumn()" data-i18n="deleteColumn">🗑️ কলাম মুছুন</button>
-        </div>
-        <p class="small" data-i18n="deleteHelp">যে লাইন বা কলাম মুছতে চান, আগে তার কোনো ঘরে টাচ করুন। না করলে একদম শেষেরটা মুছবে।</p>
-    </div>
-
-    <div class="sheet-group">
-        <h3 data-i18n="grpText">লেখার আকার</h3>
-        <div class="size-row">
-            <button class="btn round" onclick="changePageFont(-2)" aria-label="Smaller">A−</button>
-            <span id="fontSizeLabel" class="size-label">20</span>
-            <button class="btn round" onclick="changePageFont(2)" aria-label="Bigger">A+</button>
-            <button id="boldBtn" class="btn round bold-button" onclick="toggleBold()">B</button>
-        </div>
-        <p class="small" data-i18n="textHelp">A− / A+ পুরো পাতার লেখা ছোট বা বড় করে। B চাপলে বাছাই করা ঘরের লেখা মোটা হয়।</p>
-    </div>
-
-    <div class="sheet-group">
-        <h3 data-i18n="grpSize">ঘরের মাপ</h3>
-        <label class="field">
-            <span data-i18n="colWidth">কলাম কতটা চওড়া</span>
-            <select id="columnWidthSelect" onchange="changeColumnWidth()">
-                <option value="" data-i18n="choose">বাছুন</option>
-                <option value="80" data-i18n="sz1">খুব ছোট</option>
-                <option value="120" data-i18n="sz2">ছোট</option>
-                <option value="150" data-i18n="sz3">মাঝারি</option>
-                <option value="180" data-i18n="sz4">বড়</option>
-                <option value="250" data-i18n="sz5">অনেক বড়</option>
-                <option value="300" data-i18n="sz6">সবচেয়ে বড়</option>
-            </select>
-        </label>
-        <label class="field">
-            <span data-i18n="rowHeight">লাইন কতটা উঁচু</span>
-            <select id="rowHeightSelect" onchange="changeRowHeight()">
-                <option value="" data-i18n="choose">বাছুন</option>
-                <option value="35" data-i18n="sz1">খুব ছোট</option>
-                <option value="45" data-i18n="sz2">ছোট</option>
-                <option value="56" data-i18n="sz3">মাঝারি</option>
-                <option value="80" data-i18n="sz4">বড়</option>
-                <option value="100" data-i18n="sz5">অনেক বড়</option>
-                <option value="150" data-i18n="sz6">সবচেয়ে বড়</option>
-            </select>
-        </label>
-        <label class="check">
-            <input type="checkbox" id="resizeMode" onchange="toggleResizeMode()">
-            <span data-i18n="resizeLabel">আঙুল দিয়ে টেনে মাপ বদলাতে চাই</span>
-        </label>
-    </div>
-
-    <div class="sheet-group">
-        <h3 data-i18n="grpSave">সেভ ও ব্যাকআপ</h3>
-        <div class="grid">
-            <button class="btn" onclick="downloadExcel()" data-i18n="excel">📥 Excel ফাইল</button>
-            <button class="btn" onclick="downloadBackup()" data-i18n="backup">💾 ব্যাকআপ রাখুন</button>
-            <button class="btn" onclick="document.getElementById('restoreInput').click()" data-i18n="restore">📂 ব্যাকআপ ফেরত আনুন</button>
-        </div>
-        <input type="file" id="restoreInput" accept=".json,application/json" hidden onchange="restoreBackup(event)">
-        <p class="small" data-i18n="backupHelp">ফোন বদলালে বা ব্রাউজারের ডেটা মুছে গেলে লেখা হারাতে পারে। মাঝে মাঝে ব্যাকআপ ফাইল রেখে দিন।</p>
-    </div>
-
-    <div class="sheet-group">
-        <h3 data-i18n="grpPage">এই পাতা</h3>
-        <div class="grid">
-            <button class="btn" onclick="copyCurrentPage()" data-i18n="copyPage">📄 পাতার কপি বানান</button>
-            <button class="btn danger" onclick="deleteCurrentPage()" data-i18n="deletePage">🗑️ এই পাতা মুছুন</button>
-        </div>
-    </div>
-</div>
 
 <!-- YES / NO DIALOG -->
 <div id="confirmBox" class="confirm-box" role="alertdialog" aria-modal="true">
