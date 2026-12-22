@@ -554,7 +554,8 @@ tr > :first-child {
 /* header row = column names */
 th {
     position: sticky;
-    top: 26px;
+    top: 0;                         /* Chrome counts this from inside the 26px padding,
+                                       so 0 keeps the names right above row 1 */
     z-index: 3;
     background: var(--green-soft);
     color: var(--green-dark);
