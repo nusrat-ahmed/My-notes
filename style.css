@@ -517,6 +517,8 @@ h1 {
     max-height: calc(100vh - 250px);
     min-height: 260px;
     padding: 26px 0 0 46px;           /* room for A B C … and 1 2 3 … */
+    scroll-padding-top: 90px;         /* set exactly from the header height in app.js */
+    scroll-padding-left: 46px;
     background:
         linear-gradient(var(--head), var(--head)) top left / 100% 26px no-repeat,
         linear-gradient(var(--head), var(--head)) top left / 46px 100% no-repeat,

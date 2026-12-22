@@ -686,6 +686,9 @@ function loadCurrentPage() {
     renderPages();
     updateStyleButtons();
     updateEntryBar();
+    updateScrollPadding();
+    const container = document.getElementById("tableContainer");
+    if (container) { container.scrollTop = 0; container.scrollLeft = 0; }
 }
 
 function matchOption(select, value) {
@@ -693,12 +696,29 @@ function matchOption(select, value) {
     return option ? option.value : "";
 }
 
+/* Keeps row 1 (and any box you tap) out from under the sticky
+   column-name row: the browser scrolls boxes into view below it. */
+function updateScrollPadding() {
+    const container = document.getElementById("tableContainer");
+    if (!container) return;
+    const head = table.querySelector("thead");
+    const foot = table.querySelector("tfoot");
+    const headH = head ? head.getBoundingClientRect().height : 0;
+    const footH = foot ? foot.getBoundingClientRect().height : 0;
+    container.style.scrollPaddingTop = Math.ceil(26 + headH) + "px";
+    container.style.scrollPaddingBottom = Math.ceil(footH) + "px";
+    container.style.scrollPaddingLeft = "46px";
+}
+
+window.addEventListener("resize", updateScrollPadding);
+
 /* Re-reads the table after a change, saves it, keeps handles/totals right */
 function afterChange(quiet) {
     setupResizeHandles();
     refreshTotals();
     saveCurrentPage(quiet !== false);
     updateEntryBar();
+    updateScrollPadding();
 }
 
 
@@ -1172,6 +1192,7 @@ function toggleTotals() {
     page.showTotals = !page.showTotals;
     refreshTotals();
     savePages();
+    updateScrollPadding();
 }
 
 function updateTotalsButton() {
@@ -1423,6 +1444,7 @@ function changeRowHeight() {
     page.rowHeight = height;
     applyRowHeight(height);
     afterChange();
+    updateScrollPadding();
 }
 
 function applyRowHeight(height) {
@@ -2708,6 +2730,7 @@ document.addEventListener("keydown", event => {
 });
 
 function startApp() {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateScrollPadding);
     showTab(store.getItem(STORAGE_TAB) || "home");
     applyLanguage();
     loadPages();
