@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2026-12-22">
+    <link rel="stylesheet" href="style.css?v=2026-12-23">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 </head>
 <body>
@@ -274,65 +274,98 @@
         <button data-mode="share" onclick="setShopMode('share')" data-i18n="shopShare">দামের তালিকা ছবি</button>
     </div>
 
-    <p id="shopIntro" class="small"></p>
-
-    <div class="label-form">
-        <label class="field">
-            <span data-i18n="labelNameCol">নাম কোন কলামে?</span>
-            <select id="labelNameCol" onchange="renderShopPreview()"></select>
-        </label>
-        <label class="field">
-            <span data-i18n="labelPriceCol">দাম কোন কলামে?</span>
-            <select id="labelPriceCol" onchange="renderShopPreview()"></select>
-        </label>
-        <label class="field">
-            <span data-i18n="labelOldCol">আগের দাম কোন কলামে? (অফারের জন্য)</span>
-            <select id="labelOldCol" onchange="renderShopPreview()"></select>
-        </label>
-        <label class="field mode-labels">
-            <span data-i18n="labelExtraCol">আর কিছু দেখাবেন? (যেমন: প্রতি কেজি)</span>
-            <select id="labelExtraCol" onchange="renderShopPreview()"></select>
-        </label>
-        <label class="field">
-            <span data-i18n="labelShop">দোকানের নাম</span>
-            <input id="labelShop" type="text" oninput="renderShopPreview()">
-        </label>
-        <label class="field mode-poster mode-share">
-            <span data-i18n="posterHeading">বড় লেখা (শিরোনাম)</span>
-            <input id="posterHeading" type="text" oninput="renderShopPreview()">
-        </label>
-        <label class="field mode-poster mode-share">
-            <span data-i18n="posterFooter">নিচের লেখা (ঠিকানা / মোবাইল)</span>
-            <input id="posterFooter" type="text" oninput="renderShopPreview()">
-        </label>
+    <!-- 1. colour -->
+    <div class="shop-step">
+        <div class="step-title"><span class="step-no">1</span><span data-i18n="stepColour">রং বাছুন</span></div>
+        <div id="themeChoice" class="theme-choice"></div>
     </div>
 
-    <div class="field mode-labels">
-        <span data-i18n="labelSize">লেবেলের মাপ</span>
-        <div class="size-choice">
-            <button data-size="small" onclick="setLabelSize('small')"><b data-i18n="sizeSmall">ছোট</b><small data-i18n="sizeSmallDesc">এক পাতায় ২৪টি</small></button>
-            <button data-size="medium" onclick="setLabelSize('medium')"><b data-i18n="sizeMedium">মাঝারি</b><small data-i18n="sizeMediumDesc">এক পাতায় ১৫টি</small></button>
-            <button data-size="large" onclick="setLabelSize('large')"><b data-i18n="sizeLarge">বড়</b><small data-i18n="sizeLargeDesc">এক পাতায় ৮টি</small></button>
+    <!-- 2. words on top -->
+    <div class="shop-step">
+        <div class="step-title"><span class="step-no">2</span><span data-i18n="stepWords">উপরের লেখা</span></div>
+        <div class="label-form">
+            <label class="field">
+                <span data-i18n="labelShop">দোকানের নাম</span>
+                <input id="labelShop" type="text" oninput="renderShopPreview()">
+            </label>
+            <label class="field mode-poster mode-share">
+                <span data-i18n="posterHeading">বড় লেখা (শিরোনাম)</span>
+                <input id="posterHeading" type="text" oninput="renderShopPreview()">
+            </label>
+            <label class="field mode-poster mode-share">
+                <span data-i18n="posterFooter">নিচের লেখা (ঠিকানা / মোবাইল)</span>
+                <input id="posterFooter" type="text" oninput="renderShopPreview()">
+            </label>
         </div>
     </div>
 
-    <div class="label-options">
-        <label class="check"><input type="checkbox" id="labelTaka" checked onchange="renderShopPreview()"><span data-i18n="labelTaka">দামের আগে ৳ চিহ্ন</span></label>
-        <label class="check"><input type="checkbox" id="labelPhoto" onchange="renderShopPreview()"><span data-i18n="labelPhoto">ছবি দেখান</span></label>
-        <label class="check mode-poster mode-share"><input type="checkbox" id="offerOnly" onchange="renderShopPreview()"><span data-i18n="offerOnly">শুধু অফারের জিনিস</span></label>
-        <label class="field inline mode-labels">
-            <span data-i18n="labelCopies">প্রতিটা কয়বার?</span>
-            <select id="labelCopies" onchange="renderShopPreview()">
-                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-                <option value="4">4</option><option value="5">5</option><option value="10">10</option>
-            </select>
-        </label>
+    <!-- 3. items, typed right here -->
+    <div class="shop-step">
+        <div class="step-title"><span class="step-no">3</span><span data-i18n="stepItems">জিনিস আর দাম লিখুন</span></div>
+        <p class="small" data-i18n="itemsHelp">এখানে যা লিখবেন, নিচের ছবিতে সাথে সাথে দেখা যাবে, আর পাতার টেবিলেও বসে যাবে। আগের দাম লিখলে সেটা কাটা দাগ দিয়ে আর কত % ছাড় দেখাবে।</p>
+        <div class="item-editor">
+            <div class="ie-head">
+                <span></span>
+                <span data-i18n="ieName">জিনিসের নাম</span>
+                <span data-i18n="iePrice">দাম</span>
+                <span data-i18n="ieOld">আগের দাম</span>
+                <span class="mode-labels" data-i18n="ieExtra">ছোট লেখা</span>
+            </div>
+            <div id="itemRows"></div>
+        </div>
+        <button class="btn add-item" onclick="addShopItem()" data-i18n="addItem">＋ নতুন জিনিস</button>
     </div>
 
-    <div id="labelCount" class="label-count"></div>
-    <div id="shopPreview" class="shop-preview"></div>
+    <!-- 4. live preview -->
+    <div class="shop-step">
+        <div class="step-title"><span class="step-no">4</span><span data-i18n="stepPreview">দেখতে কেমন হবে</span></div>
+        <div class="label-options">
+            <div class="field mode-labels size-field">
+                <div class="size-choice">
+                    <button data-size="small" onclick="setLabelSize('small')"><b data-i18n="sizeSmall">ছোট</b><small data-i18n="sizeSmallDesc">এক পাতায় ২৪টি</small></button>
+                    <button data-size="medium" onclick="setLabelSize('medium')"><b data-i18n="sizeMedium">মাঝারি</b><small data-i18n="sizeMediumDesc">এক পাতায় ১৫টি</small></button>
+                    <button data-size="large" onclick="setLabelSize('large')"><b data-i18n="sizeLarge">বড়</b><small data-i18n="sizeLargeDesc">এক পাতায় ৮টি</small></button>
+                </div>
+            </div>
+            <label class="check"><input type="checkbox" id="labelTaka" checked onchange="renderShopPreview()"><span data-i18n="labelTaka">দামের আগে ৳ চিহ্ন</span></label>
+            <label class="check"><input type="checkbox" id="labelPhoto" onchange="renderShopPreview()"><span data-i18n="labelPhoto">ছবি দেখান</span></label>
+            <label class="check mode-poster mode-share"><input type="checkbox" id="offerOnly" onchange="renderShopPreview()"><span data-i18n="offerOnly">শুধু অফারের জিনিস</span></label>
+            <label class="field inline mode-labels">
+                <span data-i18n="labelCopies">প্রতিটা কয়বার?</span>
+                <select id="labelCopies" onchange="renderShopPreview()">
+                    <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                    <option value="4">4</option><option value="5">5</option><option value="10">10</option>
+                </select>
+            </label>
+        </div>
+        <div id="labelCount" class="label-count"></div>
+        <div id="shopPreview" class="shop-preview"></div>
+    </div>
 
     <button id="shopAction" class="print-labels-btn" onclick="shopAction()"></button>
+
+    <!-- only if the guess is wrong -->
+    <details class="col-advanced">
+        <summary data-i18n="advancedCols">⚙️ টেবিলের কোন কলাম থেকে নাম আর দাম নেবে (সাধারণত বদলাতে হয় না)</summary>
+        <div class="label-form">
+            <label class="field">
+                <span data-i18n="labelNameCol">নাম কোন কলামে?</span>
+                <select id="labelNameCol" onchange="columnsChanged()"></select>
+            </label>
+            <label class="field">
+                <span data-i18n="labelPriceCol">দাম কোন কলামে?</span>
+                <select id="labelPriceCol" onchange="columnsChanged()"></select>
+            </label>
+            <label class="field">
+                <span data-i18n="labelOldCol">আগের দাম কোন কলামে? (অফারের জন্য)</span>
+                <select id="labelOldCol" onchange="columnsChanged()"></select>
+            </label>
+            <label class="field">
+                <span data-i18n="labelExtraCol">ছোট লেখা কোন কলামে? (যেমন: প্রতি কেজি)</span>
+                <select id="labelExtraCol" onchange="columnsChanged()"></select>
+            </label>
+        </div>
+    </details>
 </div>
 
 <!-- what gets printed for labels / poster -->
@@ -352,6 +385,6 @@
     </div>
 </div>
 
-<script src="app.js?v=2026-12-22"></script>
+<script src="app.js?v=2026-12-23"></script>
 </body>
 </html>

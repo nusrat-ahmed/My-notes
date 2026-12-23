@@ -1109,6 +1109,154 @@ body.resize-mode .row-resizer {
     display: none !important;
 }
 
+/* steps in the shop dialog */
+.shop-step {
+    padding: 12px 0;
+    border-top: 1px solid #eceff1;
+}
+
+.step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.step-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    font-size: 15px;
+}
+
+.theme-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.theme-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 4px 14px 4px 6px;
+    border: 2px solid var(--grid);
+    border-radius: 999px;
+    background: white;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.theme-btn .tb-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--tm) 0 60%, var(--ta) 60% 100%);
+}
+
+.theme-btn.active {
+    border-color: var(--tm);
+    box-shadow: inset 0 0 0 2px var(--tm);
+}
+
+/* item list typed in the dialog */
+.item-editor {
+    border: 1px solid var(--grid);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.ie-head,
+.ie-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+}
+
+#shopSheet:not([data-mode="labels"]) .ie-head,
+#shopSheet:not([data-mode="labels"]) .ie-row {
+    grid-template-columns: 40px minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.ie-head {
+    background: var(--head);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--head-ink);
+}
+
+.ie-row {
+    border-top: 1px solid #eceff1;
+}
+
+.ie-row.off input[type="text"] {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+.ie-row input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    margin: 0 auto;
+    accent-color: var(--green);
+}
+
+.ie-row input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.ie-row input[type="text"]:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px var(--green-soft);
+}
+
+.add-item {
+    margin-top: 8px;
+    color: var(--green-dark);
+    border-style: dashed;
+}
+
+.size-field {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.col-advanced {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--grid);
+    border-radius: 12px;
+    background: #fafafa;
+}
+
+.col-advanced summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.col-advanced .label-form {
+    margin-top: 10px;
+}
+
 .small {
     margin: 0 0 12px;
     font-size: 15px;
@@ -1273,14 +1421,19 @@ body.resize-mode .row-resizer {
 .labels-small .lb { aspect-ratio: 64 / 35; }
 .labels-large .lb { aspect-ratio: 97 / 70; }
 
-.lb.offer {
-    border-color: var(--red);
+.lb {
+    box-shadow: inset 0 -6px 0 var(--ta, #ffd23f);
 }
 
 .lb-shop {
+    align-self: stretch;
+    margin: -6px -6px 4px;
+    padding: 2px 4px;
+    background: var(--tm, #1e6b45);
+    color: white;
     font-size: 10px;
-    color: #555;
-    line-height: 1.1;
+    font-weight: 600;
+    line-height: 1.3;
 }
 
 .lb-photo {
@@ -1309,8 +1462,9 @@ body.resize-mode .row-resizer {
     line-height: 1.1;
 }
 
+.lb-price,
 .lb.offer .lb-price {
-    color: var(--red);
+    color: var(--tm, #111);
 }
 
 .lb-extra {
@@ -1322,9 +1476,10 @@ body.resize-mode .row-resizer {
     position: absolute;
     top: 0;
     right: 0;
+    z-index: 1;
     padding: 1px 6px;
-    background: var(--red);
-    color: white;
+    background: var(--ta, #ffd23f);
+    color: #111;
     font-size: 11px;
     font-weight: 700;
     border-bottom-left-radius: 6px;
@@ -1350,8 +1505,8 @@ body.resize-mode .row-resizer {
     display: flex;
     flex-direction: column;
     background: white;
-    border-top: 18px solid var(--red);
-    border-bottom: 10px solid var(--green);
+    border-top: 18px solid var(--tm, #c0261b);
+    border-bottom: 10px solid var(--ta, #ffd23f);
     padding: 14px 16px;
     overflow: hidden;
     color: #111;
@@ -1360,7 +1515,7 @@ body.resize-mode .row-resizer {
 .ps-shop {
     text-align: center;
     font-weight: 700;
-    color: var(--green-dark);
+    color: var(--tm, #154d32);
     font-size: 16px;
 }
 
@@ -1369,7 +1524,7 @@ body.resize-mode .row-resizer {
     font-weight: 800;
     font-size: 30px;
     line-height: 1.1;
-    color: var(--red);
+    color: var(--tm, #c0261b);
     margin: 4px 0;
 }
 
@@ -1389,8 +1544,16 @@ body.resize-mode .row-resizer {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 0;
+    padding: 4px 6px;
     border-bottom: 1px dashed #ccc;
+}
+
+.ps-row:nth-child(even) {
+    background: var(--ts, #f5f5f5);
+}
+
+.ps-price b {
+    color: var(--tm, #111);
 }
 
 .ps-row img {
@@ -1410,8 +1573,8 @@ body.resize-mode .row-resizer {
     display: inline-block;
     padding: 0 6px;
     margin-left: 4px;
-    background: var(--red);
-    color: white;
+    background: var(--ta, #ffd23f);
+    color: #111;
     font-size: 11px;
     border-radius: 4px;
     vertical-align: middle;
@@ -1474,6 +1637,32 @@ body.resize-mode .row-resizer {
 
     .modal-actions.three {
         grid-template-columns: 1fr;
+    }
+
+    /* item list: name on its own line, prices under it */
+    .ie-head {
+        display: none;
+    }
+
+    .ie-row,
+    #shopSheet:not([data-mode="labels"]) .ie-row {
+        grid-template-columns: 34px repeat(3, minmax(0, 1fr));
+    }
+
+    #shopSheet:not([data-mode="labels"]) .ie-row {
+        grid-template-columns: 34px repeat(2, minmax(0, 1fr));
+    }
+
+    .ie-row input[type="checkbox"] {
+        grid-row: span 2;
+    }
+
+    .ie-row .ie-name {
+        grid-column: 2 / -1;
+    }
+
+    .shop-modes button {
+        font-size: 13px;
     }
 }
 
@@ -1610,7 +1799,8 @@ body.resize-mode .row-resizer {
         break-inside: avoid;
     }
 
-    .print-area .lb-shop { font-size: 8pt; }
+    .print-area .lb-shop { font-size: 9pt; margin: -2mm -2mm 1.5mm; padding: 0.6mm 2mm; }
+    .print-area .lb { box-shadow: inset 0 -2.5mm 0 var(--ta, #ffd23f); }
     .print-area .lb-extra { font-size: 9pt; }
     .print-area .lb-old { font-size: 10pt; }
     .print-area .lb-badge { font-size: 9pt; }

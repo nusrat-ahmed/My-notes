@@ -59,7 +59,7 @@ function quietSet(key, value) {
 
 /* Change this with every update, together with the ?v= in index.html,
    so phones load the new files and Abbu sees "new update" once. */
-const APP_VERSION = "2026-12-22";
+const APP_VERSION = "2026-12-23";
 const STORAGE_VERSION = "rashidAppVersion";
 
 const NEW_PAGE_DEFAULTS = { fontSize: 18, columnWidth: 180, rowHeight: 45 };
@@ -448,6 +448,39 @@ Object.assign(TEXT.en, {
     shareSaved: "The picture is saved on the phone. You can send it from WhatsApp.",
     shareFailed: "Couldn't make the picture.",
     updateNews: "✨ New update: Excel-style tools, item photos, offer labels, a poster and a price list picture. All your notes are still here."
+});
+
+
+Object.assign(TEXT.bn, {
+    stepColour: "রং বাছুন", stepWords: "উপরের লেখা", stepItems: "জিনিস আর দাম লিখুন", stepPreview: "দেখতে কেমন হবে",
+    itemsHelp: "এখানে যা লিখবেন, নিচের ছবিতে সাথে সাথে দেখা যাবে, আর পাতার টেবিলেও বসে যাবে। আগের দাম লিখলে সেটা কাটা দাগ দিয়ে আর কত % ছাড় দেখাবে। বাম পাশের টিক তুলে দিলে সেই জিনিস প্রিন্টে আসবে না।",
+    ieName: "জিনিসের নাম", iePrice: "দাম", ieOld: "আগের দাম", ieExtra: "ছোট লেখা",
+    iePh_name: "যেমন: মিনিকেট চাল", iePh_price: "যেমন: 75", iePh_old: "অফার হলে", iePh_extra: "যেমন: প্রতি কেজি",
+    ieInclude: "প্রিন্টে রাখুন",
+    addItem: "＋ নতুন জিনিস",
+    oldPriceHeader: "আগের দাম", extraHeader: "একক",
+    advancedCols: "⚙️ টেবিলের কোন কলাম থেকে নাম আর দাম নেবে (সাধারণত বদলাতে হয় না)",
+    labelExtraCol: "ছোট লেখা কোন কলামে? (যেমন: প্রতি কেজি)",
+    theme_green: "সবুজ", theme_red: "লাল", theme_blue: "নীল", theme_orange: "কমলা",
+    theme_purple: "বেগুনি", theme_pink: "গোলাপি", theme_black: "কালো",
+    labelEmpty: "উপরে কোনো জিনিসের নাম নেই। ৩ নম্বর ধাপে জিনিসের নাম আর দাম লিখুন।",
+    updateNews: "✨ নতুন আপডেট: দামের লেবেল আর অফার পোস্টার এখন আরও সহজ, সেখানেই লিখলে সাথে সাথে দেখা যায়, আর অনেক রং বাছা যায়।"
+});
+
+Object.assign(TEXT.en, {
+    stepColour: "Pick a colour", stepWords: "Words on top", stepItems: "Write items and prices", stepPreview: "How it will look",
+    itemsHelp: "What you type here shows in the picture below right away, and goes into the page's table too. Add an old price to show it crossed out with the % off. Untick an item to leave it out of the print.",
+    ieName: "Item name", iePrice: "Price", ieOld: "Old price", ieExtra: "Small text",
+    iePh_name: "e.g. Miniket rice", iePh_price: "e.g. 75", iePh_old: "if on offer", iePh_extra: "e.g. per kg",
+    ieInclude: "Keep in print",
+    addItem: "＋ New item",
+    oldPriceHeader: "Old price", extraHeader: "Unit",
+    advancedCols: "⚙️ Which table columns the name and price come from (usually no need to change)",
+    labelExtraCol: "Which column has the small text? (e.g. per kg)",
+    theme_green: "Green", theme_red: "Red", theme_blue: "Blue", theme_orange: "Orange",
+    theme_purple: "Purple", theme_pink: "Pink", theme_black: "Black",
+    labelEmpty: "No item names yet. Write item names and prices in step 3.",
+    updateNews: "✨ New update: price labels and the offer poster are easier now; type right there, see it at once, and pick from many colours."
 });
 
 function t(key) {
@@ -2064,9 +2097,10 @@ const LABEL_SIZES = {
 const NAME_WORDS = ["নাম", "পণ্য", "জিনিস", "মাল", "আইটেম", "name", "item", "product"];
 const PRICE_WORDS = ["দাম", "মূল্য", "মুল্য", "দর", "টাকা", "price", "rate", "taka", "tk"];
 const OLD_PRICE_WORDS = ["আগের দাম", "পুরাতন দাম", "পুরনো দাম", "আসল দাম", "mrp", "old price", "regular", "was"];
+const EXTRA_WORDS = ["একক", "প্রতি", "unit", "per"];
 
 let shopMode = "labels";
-let labelSettings = { size: "medium", taka: true, copies: 1, shop: "", photo: false, heading: "", footer: "", offerOnly: false };
+let labelSettings = { size: "medium", taka: true, copies: 1, shop: "", photo: false, heading: "", footer: "", offerOnly: false, theme: "green" };
 try { Object.assign(labelSettings, JSON.parse(store.getItem(STORAGE_LABELS) || "{}")); } catch (e) { /* defaults */ }
 
 function saveLabelSettings() {
@@ -2077,6 +2111,196 @@ function guessColumn(headers, words, fallback, skip) {
     const i = headers.findIndex((h, idx) => idx !== skip && words.some(w => h.toLowerCase().includes(w)));
     return i >= 0 ? i : fallback;
 }
+
+/* ---------- colours for labels, poster and picture ---------- */
+
+const THEMES = {
+    green:  { main: "#1e6b45", accent: "#ffd23f", soft: "#e6f2eb" },
+    red:    { main: "#c0261b", accent: "#ffd23f", soft: "#fdecea" },
+    blue:   { main: "#1d4ed8", accent: "#fbbf24", soft: "#e0ebff" },
+    orange: { main: "#c2410c", accent: "#fde047", soft: "#ffedd5" },
+    purple: { main: "#7e22ce", accent: "#f9a8d4", soft: "#f3e8ff" },
+    pink:   { main: "#be185d", accent: "#fde68a", soft: "#fce7f3" },
+    black:  { main: "#111827", accent: "#facc15", soft: "#f3f4f6" }
+};
+
+function currentTheme() {
+    return THEMES[labelSettings.theme] || THEMES.green;
+}
+
+function themeStyle() {
+    const th = currentTheme();
+    return `--tm:${th.main};--ta:${th.accent};--ts:${th.soft}`;
+}
+
+function renderThemeChoice() {
+    const box = document.getElementById("themeChoice");
+    box.innerHTML = "";
+    Object.keys(THEMES).forEach(key => {
+        const th = THEMES[key];
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "theme-btn" + ((labelSettings.theme || "green") === key ? " active" : "");
+        b.style.setProperty("--tm", th.main);
+        b.style.setProperty("--ta", th.accent);
+        b.innerHTML = `<span class="tb-dot"></span><span>${escapeHTML(t("theme_" + key))}</span>`;
+        b.onclick = () => setTheme(key);
+        box.appendChild(b);
+    });
+}
+
+function setTheme(key) {
+    labelSettings.theme = THEMES[key] ? key : "green";
+    saveLabelSettings();
+    renderThemeChoice();
+    renderShopPreview();
+}
+
+
+/* ---------- items typed right in the dialog ----------
+   Each line here is a row of the page's table: what is typed goes
+   straight into the table, so there is only one list to keep. */
+
+const KIND_SELECT = { name: "labelNameCol", price: "labelPriceCol", old: "labelOldCol", extra: "labelExtraCol" };
+const KINDS = ["name", "price", "old", "extra"];
+let shopExcluded = new WeakSet();
+let shopFreshRows = new WeakSet();
+let ieSnapshot = null;
+
+function kindCol(kind) {
+    const v = parseInt(document.getElementById(KIND_SELECT[kind]).value);
+    return isNaN(v) ? -1 : v;
+}
+
+function refreshColumnSelects(overrides) {
+    const headers = Array.from(table.querySelectorAll("thead th")).map(cellText);
+    const values = {};
+    KINDS.forEach(k => { values[k] = overrides && overrides[k] !== undefined ? overrides[k] : kindCol(k); });
+    fillColumnSelect("labelNameCol", headers, values.name, false);
+    fillColumnSelect("labelPriceCol", headers, values.price, true);
+    fillColumnSelect("labelOldCol", headers, values.old, true);
+    fillColumnSelect("labelExtraCol", headers, values.extra, true);
+    rememberColumns();
+}
+
+function rememberColumns() {
+    const page = getCurrentPage();
+    if (!page) return;
+    page.labelColumns = { name: kindCol("name"), price: kindCol("price"), old: kindCol("old"), extra: kindCol("extra") };
+    savePages();
+}
+
+function columnsChanged() {
+    rememberColumns();
+    renderItemEditor();
+    renderShopPreview();
+}
+
+/* adds a column at the end of the table, e.g. "আগের দাম", the first time it is needed */
+function appendKindColumn(kind) {
+    const page = getCurrentPage();
+    const names = { name: t("ieName"), price: t("iePrice"), old: t("oldPriceHeader"), extra: t("extraHeader") };
+    const header = document.createElement("th");
+    header.setAttribute("contenteditable", "true");
+    header.textContent = names[kind];
+    styleCell(header, page);
+    table.querySelector("thead tr").appendChild(header);
+    table.querySelectorAll("tbody tr").forEach(row => {
+        const cell = document.createElement("td");
+        cell.setAttribute("contenteditable", "true");
+        styleCell(cell, page);
+        row.appendChild(cell);
+    });
+    const index = table.querySelectorAll("thead th").length - 1;
+    setupResizeHandles();
+    refreshColumnSelects({ [kind]: index });
+    return index;
+}
+
+function rowHasItem(row) {
+    return KINDS.some(k => { const c = kindCol(k); return c >= 0 && cellText(row.cells[c]); });
+}
+
+function renderItemEditor() {
+    const box = document.getElementById("itemRows");
+    box.innerHTML = "";
+    const rows = Array.from(table.querySelectorAll("tbody tr")).filter(r => rowHasItem(r) || shopFreshRows.has(r));
+    rows.forEach(row => box.appendChild(makeEditorRow(row)));
+    if (!rows.length) addShopItem(true);
+}
+
+function makeEditorRow(row) {
+    const line = document.createElement("div");
+    line.className = "ie-row";
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = !shopExcluded.has(row);
+    check.title = t("ieInclude");
+    check.onchange = () => {
+        if (check.checked) shopExcluded.delete(row); else shopExcluded.add(row);
+        line.classList.toggle("off", !check.checked);
+        renderShopPreview();
+    };
+    line.appendChild(check);
+    line.classList.toggle("off", !check.checked);
+
+    KINDS.forEach(kind => {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "ie-" + kind + (kind === "extra" ? " mode-labels" : "");
+        if (kind === "price" || kind === "old") input.inputMode = "decimal";
+        const col = kindCol(kind);
+        input.value = col >= 0 ? cellText(row.cells[col]) : "";
+        input.placeholder = t("iePh_" + kind);
+        input.addEventListener("focus", () => { ieSnapshot = snapshot(); });
+        input.addEventListener("input", () => editorTyped(row, kind, input.value));
+        line.appendChild(input);
+    });
+    return line;
+}
+
+function editorTyped(row, kind, value) {
+    if (ieSnapshot) { pushUndo(ieSnapshot); ieSnapshot = null; }
+    let col = kindCol(kind);
+    if (col < 0) {
+        if (!value.trim()) return;
+        col = appendKindColumn(kind);
+    }
+    const cell = row.cells[col];
+    if (!cell || isPhotoCell(cell)) return;
+    const handles = Array.from(cell.querySelectorAll(".row-resizer, .column-resizer"));
+    cell.textContent = value;
+    handles.forEach(h => cell.appendChild(h));
+    refreshTotals();
+    saveCurrentPage(true);
+    updateStatusBar();
+    renderShopPreview();
+}
+
+function addShopItem(quiet) {
+    const page = getCurrentPage();
+    const tbody = table.querySelector("tbody");
+    let row = Array.from(tbody.rows).find(r => !rowHasItem(r) && !shopFreshRows.has(r) &&
+        !Array.from(r.cells).some(c => cellText(c) || c.querySelector("img")));
+    if (!row) {
+        pushUndo();
+        row = makeRow(page);
+        tbody.appendChild(row);
+        setupResizeHandles();
+        saveCurrentPage(true);
+    }
+    shopFreshRows.add(row);
+    const line = makeEditorRow(row);
+    document.getElementById("itemRows").appendChild(line);
+    if (!quiet) {
+        const first = line.querySelector(".ie-name");
+        if (first) first.focus();
+    }
+}
+
+
+/* ---------- the dialog itself ---------- */
 
 function openShop(mode) {
     saveCurrentPage(true);
@@ -2091,15 +2315,15 @@ function openShop(mode) {
     let priceCol = headers.findIndex((h, i) => i !== photoCol && i !== oldCol && PRICE_WORDS.some(w => h.toLowerCase().includes(w)));
     if (priceCol < 0) priceCol = numberCol;
     if (priceCol === nameCol) priceCol = -1;
+    const extraCol = guessColumn(headers, EXTRA_WORDS, -1, photoCol);
 
     const page = getCurrentPage();
     const saved = (page && page.labelColumns) || {};
     const pick = (key, value) => (saved[key] !== undefined && saved[key] < headers.length ? saved[key] : value);
 
-    fillColumnSelect("labelNameCol", headers, pick("name", nameCol), false);
-    fillColumnSelect("labelPriceCol", headers, pick("price", priceCol), true);
-    fillColumnSelect("labelOldCol", headers, pick("old", oldCol), true);
-    fillColumnSelect("labelExtraCol", headers, pick("extra", -1), true);
+    shopExcluded = new WeakSet();
+    shopFreshRows = new WeakSet();
+    refreshColumnSelects({ name: pick("name", nameCol), price: pick("price", priceCol), old: pick("old", oldCol), extra: pick("extra", extraCol) });
 
     document.getElementById("labelShop").value = labelSettings.shop || "";
     document.getElementById("posterHeading").value = labelSettings.heading || "";
@@ -2112,6 +2336,8 @@ function openShop(mode) {
     document.getElementById("shopOverlay").classList.add("show");
     document.getElementById("shopSheet").classList.add("show");
     document.body.classList.add("sheet-open");
+    renderThemeChoice();
+    renderItemEditor();
     setLabelSize(labelSettings.size || "medium", true);
     setShopMode(mode || shopMode);
 }
@@ -2124,6 +2350,7 @@ function closeShop() {
     document.getElementById("shopOverlay").classList.remove("show");
     document.getElementById("shopSheet").classList.remove("show");
     document.body.classList.remove("sheet-open");
+    afterChange();
 }
 
 function setShopMode(mode) {
@@ -2133,10 +2360,8 @@ function setShopMode(mode) {
     document.querySelectorAll(".shop-modes button").forEach(b => b.classList.toggle("active", b.dataset.mode === shopMode));
 
     const titles = { labels: "shopLabelsTitle", poster: "shopPosterTitle", share: "shopShareTitle" };
-    const intros = { labels: "labelIntro", poster: "posterIntro", share: "shareIntro" };
     const actions = { labels: "printLabels", poster: "printPoster", share: "shareImage" };
     document.getElementById("shopTitle").textContent = t(titles[shopMode]);
-    document.getElementById("shopIntro").textContent = t(intros[shopMode]);
     document.getElementById("shopAction").textContent = t(actions[shopMode]);
     document.getElementById("posterHeading").placeholder = shopMode === "poster" ? t("posterDefault") : t("shareDefault");
     renderShopPreview();
@@ -2179,12 +2404,10 @@ function collectItems() {
     labelSettings.copies = parseInt(document.getElementById("labelCopies").value) || 1;
     saveLabelSettings();
 
-    const page = getCurrentPage();
-    if (page) { page.labelColumns = { name: nameCol, price: priceCol, old: oldCol, extra: extraCol }; savePages(); }
-
     const photoCol = photoColumnIndex();
     const items = [];
     table.querySelectorAll("tbody tr").forEach(row => {
+        if (shopExcluded.has(row)) return;
         const name = cellText(row.cells[nameCol]);
         if (!name) return;
         const priceText = priceCol >= 0 ? cellText(row.cells[priceCol]) : "";
@@ -2233,10 +2456,13 @@ function shopItems() {
     return items;
 }
 
+let shareDrawTimer = null;
+
 function renderShopPreview() {
     const items = shopItems();
     const preview = document.getElementById("shopPreview");
     const count = document.getElementById("labelCount");
+    preview.setAttribute("style", themeStyle());
 
     if (!items.length) {
         count.textContent = labelSettings.offerOnly && shopMode !== "labels" ? t("noOffers") : t("labelEmpty");
@@ -2260,12 +2486,14 @@ function renderShopPreview() {
     } else {
         count.textContent = t("shareCount")(localDigits(items.length));
         preview.className = "shop-preview share-preview";
-        preview.innerHTML = "";
-        drawPriceListImage(items).then(canvas => {
-            canvas.className = "share-canvas";
-            preview.innerHTML = "";
-            preview.appendChild(canvas);
-        });
+        clearTimeout(shareDrawTimer);
+        shareDrawTimer = setTimeout(() => {
+            drawPriceListImage(items).then(canvas => {
+                canvas.className = "share-canvas";
+                preview.innerHTML = "";
+                preview.appendChild(canvas);
+            });
+        }, 200);
     }
 }
 
@@ -2278,6 +2506,7 @@ function shopAction() {
 function printWithArea(html, className) {
     const area = document.getElementById("printArea");
     area.className = `print-area ${className}`;
+    area.setAttribute("style", themeStyle());
     area.innerHTML = html;
     document.body.classList.add("printing-special");
     const cleanup = () => {
@@ -2328,6 +2557,7 @@ async function drawPriceListImage(items) {
     const headH = 300, footH = labelSettings.footer ? 150 : 90;
     const H = headH + list.length * rowH + footH;
     const font = '"Hind Siliguri", "Noto Sans Bengali", sans-serif';
+    const th = currentTheme();
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
@@ -2339,9 +2569,9 @@ async function drawPriceListImage(items) {
     ctx.fillRect(0, 0, W, H);
 
     // header band
-    ctx.fillStyle = "#1e6b45";
+    ctx.fillStyle = th.main;
     ctx.fillRect(0, 0, W, headH - 40);
-    ctx.fillStyle = "#ffd23f";
+    ctx.fillStyle = th.accent;
     ctx.fillRect(0, headH - 40, W, 10);
 
     ctx.fillStyle = "#ffffff";
@@ -2357,7 +2587,7 @@ async function drawPriceListImage(items) {
     const images = await Promise.all(list.map(i => loadImg(labelSettings.photo ? i.photo : "")));
     let y = headH;
     list.forEach((item, i) => {
-        if (i % 2 === 1) { ctx.fillStyle = "#f3f7f4"; ctx.fillRect(0, y, W, rowH); }
+        if (i % 2 === 1) { ctx.fillStyle = th.soft; ctx.fillRect(0, y, W, rowH); }
         let x = pad;
         const img = images[i];
         if (img) {
@@ -2374,7 +2604,7 @@ async function drawPriceListImage(items) {
 
         const mid = y + rowH / 2 + 14;
         ctx.textAlign = "right";
-        ctx.fillStyle = item.off ? "#c0261b" : "#111827";
+        ctx.fillStyle = item.off ? th.main : "#111827";
         ctx.font = `700 44px ${font}`;
         const price = item.price || "";
         ctx.fillText(price, W - pad, mid);
@@ -2406,9 +2636,9 @@ async function drawPriceListImage(items) {
         if (item.off) {
             const nx = x + ctx.measureText(name).width + 14;
             const badge = t("offBadge")(localDigits(item.off));
-            ctx.fillStyle = "#c0261b";
+            ctx.fillStyle = th.accent;
             ctx.fillRect(nx, mid - 34, badgeW, 40);
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = "#111827";
             ctx.font = `700 26px ${font}`;
             ctx.fillText(badge, nx + 12, mid - 5);
         }
@@ -2419,7 +2649,7 @@ async function drawPriceListImage(items) {
     });
 
     // footer
-    ctx.fillStyle = "#1e6b45";
+    ctx.fillStyle = th.main;
     ctx.fillRect(0, H - footH + 20, W, footH - 20);
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
@@ -2622,7 +2852,7 @@ const NAME_PAIRS = [
     ["মোট টাকা", "Total"], ["নাম", "Name"], ["মোবাইল", "Mobile"], ["বাকি", "Due"],
     ["জমা", "Paid"], ["খরচের বিবরণ", "Expense details"], ["টাকা", "Amount"],
     ["নাম ছাড়া পাতা", "Untitled page"], ["বিক্রি", "Sales"], ["বাকির খাতা", "Credit book"],
-    ["খরচ", "Expenses"], ["পণ্য", "Product"], ["ছবি", "Photo"], ["আগের দাম", "Old price"]
+    ["খরচ", "Expenses"], ["পণ্য", "Product"], ["ছবি", "Photo"], ["আগের দাম", "Old price"], ["একক", "Unit"]
 ];
 const EXTRA_EN = { "new column": "নতুন কলাম", "untitled page": "নাম ছাড়া পাতা", "item": "জিনিসের নাম", "expense": "খরচ" };
 
