@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2026-12-23">
+    <link rel="stylesheet" href="style.css?v=2026-12-25">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 </head>
 <body>
@@ -34,6 +34,7 @@
                        data-i18n-placeholder="searchPlaceholder" placeholder="🔍 সব পাতায় খুঁজুন" oninput="runSearch()">
                 <div id="searchResults" class="search-results"></div>
             </div>
+            <button class="title-print" onclick="printTable()" data-i18n-title="printTip" title="টেবিল প্রিন্ট করুন"><span class="tp-icon">🖨️</span><span data-i18n="printShort">প্রিন্ট</span></button>
             <div class="lang-switch" role="group" aria-label="Language">
                 <button id="langBn" onclick="setLanguage('bn')">বাংলা</button>
                 <button id="langEn" onclick="setLanguage('en')">EN</button>
@@ -56,6 +57,7 @@
         <div class="rpanel" data-panel="home">
             <button class="rb" onclick="undo()"><i>↩️</i><span data-i18n="undo">আগের মতো</span></button>
             <button class="rb" onclick="redo()"><i>↪️</i><span data-i18n="redo">আবার</span></button>
+            <button class="rb" onclick="printTable()"><i>🖨️</i><span data-i18n="print">প্রিন্ট (A4)</span></button>
             <span class="rsep"></span>
             <button class="rb" onclick="addRow()"><i>➕</i><span data-i18n="addRow">লাইন</span></button>
             <button class="rb" onclick="addColumn()"><i>➕</i><span data-i18n="addColumn">কলাম</span></button>
@@ -145,7 +147,7 @@
         </div>
 
         <div class="rpanel" data-panel="file">
-            <button class="rb" onclick="printTable()"><i>🖨️</i><span data-i18n="print">Print A4</span></button>
+            <button class="rb" onclick="printTable()"><i>🖨️</i><span data-i18n="print">প্রিন্ট (A4)</span></button>
             <button class="rb" onclick="downloadExcel()"><i>📥</i><span data-i18n="excel">Excel নামান</span></button>
             <button class="rb" onclick="document.getElementById('excelInput').click()"><i>📤</i><span data-i18n="openExcel">Excel খুলুন</span></button>
             <span class="rsep"></span>
@@ -385,6 +387,6 @@
     </div>
 </div>
 
-<script src="app.js?v=2026-12-23"></script>
+<script src="app.js?v=2026-12-25"></script>
 </body>
 </html>

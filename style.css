@@ -1834,3 +1834,44 @@ body.resize-mode .row-resizer {
     .print-area .ps-price b { font-size: 22pt; }
     .print-area .ps-footer { font-size: 15pt; margin-top: 4mm; }
 }
+
+
+/* ---------- Print button in the title bar (always in view) ---------- */
+
+.title-print {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-height: 42px;
+    padding: 4px 14px;
+    border: none;
+    border-radius: 8px;
+    background: white;
+    color: var(--green-dark);
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.title-print .tp-icon {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.title-print:active {
+    transform: translateY(1px);
+}
+
+@media (max-width: 640px) {
+    .title-print {
+        padding: 4px 10px;
+    }
+}
+
+@media (max-width: 380px) {
+    .title-print span:not(.tp-icon) {
+        display: none;
+    }
+}

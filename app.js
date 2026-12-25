@@ -59,7 +59,7 @@ function quietSet(key, value) {
 
 /* Change this with every update, together with the ?v= in index.html,
    so phones load the new files and Abbu sees "new update" once. */
-const APP_VERSION = "2026-12-23";
+const APP_VERSION = "2026-12-25";
 const STORAGE_VERSION = "rashidAppVersion";
 
 const NEW_PAGE_DEFAULTS = { fontSize: 18, columnWidth: 180, rowHeight: 45 };
@@ -481,6 +481,18 @@ Object.assign(TEXT.en, {
     theme_purple: "Purple", theme_pink: "Pink", theme_black: "Black",
     labelEmpty: "No item names yet. Write item names and prices in step 3.",
     updateNews: "✨ New update: price labels and the offer poster are easier now; type right there, see it at once, and pick from many colours."
+});
+
+Object.assign(TEXT.bn, {
+    print: "প্রিন্ট (A4)", printShort: "প্রিন্ট", printTip: "এই পাতার টেবিল প্রিন্ট করুন",
+    printInApp: "এই অ্যাপের ভেতরের ব্রাউজারে প্রিন্ট হয় না। লিংকটা Chrome-এ খুলে প্রিন্ট চাপুন।",
+    updateNews: "✨ নতুন আপডেট: টেবিল প্রিন্ট করার বোতাম এখন উপরেই, সবুজ অংশে \"🖨️ প্রিন্ট\"।"
+});
+
+Object.assign(TEXT.en, {
+    print: "Print (A4)", printShort: "Print", printTip: "Print this page's table",
+    printInApp: "This app's built-in browser can't print. Open the link in Chrome, then tap Print.",
+    updateNews: "✨ New update: the Print button for the table is now at the top, in the green bar (\"🖨️ Print\")."
 });
 
 function t(key) {
@@ -2749,11 +2761,24 @@ function openExcelFile(event) {
     reader.readAsArrayBuffer(file);
 }
 
+function inAppBrowser() {
+    return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|; wv\)/i.test(navigator.userAgent || "");
+}
+
 function printTable() {
     saveCurrentPage(true);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.body.classList.remove("printing-special");
     document.body.dataset.printDate = `${t("printedOn")}: ${todayString()}`;
-    window.print();
+    if (typeof window.print !== "function" || inAppBrowser()) {
+        showToast(t("printInApp"), true);
+        return;
+    }
+    try {
+        window.print();
+    } catch (error) {
+        showToast(t("printInApp"), true);
+    }
 }
 
 function downloadBackup() {
