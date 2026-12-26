@@ -59,7 +59,7 @@ function quietSet(key, value) {
 
 /* Change this with every update, together with the ?v= in index.html,
    so phones load the new files and Abbu sees "new update" once. */
-const APP_VERSION = "2026-12-25";
+const APP_VERSION = "2026-12-26";
 const STORAGE_VERSION = "rashidAppVersion";
 
 const NEW_PAGE_DEFAULTS = { fontSize: 18, columnWidth: 180, rowHeight: 45 };
@@ -495,6 +495,24 @@ Object.assign(TEXT.en, {
     updateNews: "✨ New update: the Print button for the table is now at the top, in the green bar (\"🖨️ Print\")."
 });
 
+Object.assign(TEXT.bn, {
+    paintTextOn: "🎨 লেখার রং চালু: এখন যে ঘরে লিখবেন বা টাচ করবেন, লেখা এই রঙে হবে। বন্ধ করতে আবার \"লেখার রং\" চাপুন।",
+    paintFillOn: "🎨 ঘরের রং চালু: এখন যে ঘরে লিখবেন বা টাচ করবেন, ঘর এই রঙে হবে। বন্ধ করতে আবার \"ঘরের রং\" চাপুন।",
+    paintTextOff: "লেখার রং বন্ধ হলো।",
+    paintFillOff: "ঘরের রং বন্ধ হলো।",
+    paintOffTip: "রং চালু আছে। বন্ধ করতে চাপুন।",
+    updateNews: "✨ নতুন আপডেট: লেখার রং বা ঘরের রং একবার বাছলে সেটা চালু থাকে, যতক্ষণ না আবার বোতাম চাপেন। অন্য পাতায় গেলে নতুন করে শুরু হয়।"
+});
+
+Object.assign(TEXT.en, {
+    paintTextOn: "🎨 Text colour is on: every box you type in or tap gets this colour. Press \"Text colour\" again to stop.",
+    paintFillOn: "🎨 Box colour is on: every box you type in or tap gets this colour. Press \"Box colour\" again to stop.",
+    paintTextOff: "Text colour is off.",
+    paintFillOff: "Box colour is off.",
+    paintOffTip: "Colour is on. Press to turn it off.",
+    updateNews: "✨ New update: a text or box colour you pick now stays on until you press the button again. Another page starts fresh."
+});
+
 function t(key) {
     return TEXT[lang][key] !== undefined ? TEXT[lang][key] : TEXT.bn[key];
 }
@@ -733,6 +751,8 @@ function loadCurrentPage() {
     rowHeightSelect.value = matchOption(rowHeightSelect, page.rowHeight);
 
     selectedCell = null;
+    // a colour left on stays on for this page (also after undo); another page starts fresh
+    if (paintPageId !== currentPageId) { clearPaint(); paintPageId = currentPageId; }
     setupResizeHandles();
     refreshTotals();
     renderPages();
@@ -1274,7 +1294,10 @@ function selectCell(cell) {
 table.addEventListener("pointerdown", event => {
     if (event.target.classList.contains("column-resizer") || event.target.classList.contains("row-resizer")) return;
     const cell = event.target.closest("td, th");
-    if (cell) selectCell(cell);
+    if (cell) {
+        selectCell(cell);
+        if (paintCell(cell, true)) saveCurrentPage();
+    }
 });
 
 table.addEventListener("focusin", event => {
@@ -1284,8 +1307,9 @@ table.addEventListener("focusin", event => {
     pendingTypingSnapshot = snapshot();
 });
 
-table.addEventListener("input", () => {
+table.addEventListener("input", event => {
     if (pendingTypingSnapshot) { pushUndo(pendingTypingSnapshot); pendingTypingSnapshot = null; }
+    paintCell(event.target.closest && event.target.closest("td, th"), false);
     refreshTotals();
     saveCurrentPage();
     updateEntryBar();
@@ -1673,8 +1697,63 @@ const PALETTE = {
     fill: ["", "#fff3a3", "#c9f2d3", "#ffd6dc", "#d4e6ff", "#ffe2c2"]
 };
 
+/* "Paint mode": a picked text or box colour stays on for this page.
+   Every box you tap or type in gets it, until you press the same
+   colour button again. Another page starts fresh. */
+var paint = { text: "", fill: "" };
+var paintPageId;
+
+function setPaint(kind, color) {
+    paint[kind] = color || "";
+    updatePaintButtons();
+}
+
+function clearPaint() {
+    if (!paint) return;
+    paint.text = "";
+    paint.fill = "";
+    updatePaintButtons();
+}
+
+function updatePaintButtons() {
+    [["text", "textPaintBtn"], ["fill", "fillPaintBtn"]].forEach(([kind, id]) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        const on = !!paint[kind];
+        b.classList.toggle("painting", on);
+        if (on) b.style.setProperty("--paint", paint[kind]); else b.style.removeProperty("--paint");
+        b.title = on ? t("paintOffTip") : "";
+    });
+}
+
+/* gives a box the colours that are switched on; true if anything changed */
+function paintCell(cell, withUndo) {
+    if (!cell || !table.contains(cell) || cell.closest("tfoot")) return false;
+    const wantText = paint.text && !isPhotoCell(cell) && cell.style.color !== cssColor(paint.text);
+    const wantFill = paint.fill && cell.style.backgroundColor !== cssColor(paint.fill);
+    if (!wantText && !wantFill) return false;
+    if (withUndo) pushUndo();
+    if (wantText) cell.style.color = paint.text;
+    if (wantFill) cell.style.backgroundColor = paint.fill;
+    return true;
+}
+
+/* the browser keeps colours as rgb(...), so compare in that form */
+function cssColor(color) {
+    const probe = document.createElement("span");
+    probe.style.color = color;
+    return probe.style.color;
+}
+
 function togglePalette(kind, button) {
     const box = document.getElementById("palette");
+    if (paint[kind]) {
+        // pressing the colour button again switches the colour off
+        setPaint(kind, "");
+        closePalette();
+        showToast(t(kind === "text" ? "paintTextOff" : "paintFillOff"));
+        return;
+    }
     if (box.classList.contains("show") && box.dataset.kind === kind) { closePalette(); return; }
 
     box.dataset.kind = kind;
@@ -1683,8 +1762,12 @@ function togglePalette(kind, button) {
     ).join("");
     box.querySelectorAll("button").forEach(b => {
         b.onclick = () => {
-            if (kind === "text") setTextColor(b.dataset.c); else setFillColor(b.dataset.c);
+            const c = b.dataset.c;
+            const hasCell = selectedCell && table.contains(selectedCell);
+            if (hasCell || !c) { if (kind === "text") setTextColor(c); else setFillColor(c); }
+            setPaint(kind, c);
             closePalette();
+            if (c) showToast(t(kind === "text" ? "paintTextOn" : "paintFillOn"));
         };
     });
 
@@ -1756,6 +1839,7 @@ cellEditor.addEventListener("input", () => {
     const handles = Array.from(cell.querySelectorAll(".row-resizer, .column-resizer"));
     cell.textContent = cellEditor.value;
     handles.forEach(h => cell.appendChild(h));
+    paintCell(cell, false);
     refreshTotals();
     updateStatusBar();
     saveCurrentPage();

@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2026-12-25">
+    <link rel="stylesheet" href="style.css?v=2026-12-26">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 </head>
 <body>
@@ -74,8 +74,8 @@
             <button class="rb" onclick="setAlign('center')"><i class="glyph">↔</i><span data-i18n="alignCenter">মাঝে</span></button>
             <button class="rb" onclick="setAlign('right')"><i class="glyph">⇥</i><span data-i18n="alignRight">ডানে</span></button>
             <span class="rsep"></span>
-            <button class="rb" onclick="togglePalette('text', this)"><i class="glyph tc">A</i><span data-i18n="textColor">লেখার রং</span></button>
-            <button class="rb" onclick="togglePalette('fill', this)"><i>🪣</i><span data-i18n="fillColor">ঘরের রং</span></button>
+            <button class="rb paint-btn" id="textPaintBtn" onclick="togglePalette('text', this)"><i class="glyph tc">A</i><span data-i18n="textColor">লেখার রং</span></button>
+            <button class="rb paint-btn" id="fillPaintBtn" onclick="togglePalette('fill', this)"><i>🪣</i><span data-i18n="fillColor">ঘরের রং</span></button>
             <button class="rb" onclick="clearCell()"><i>🧹</i><span data-i18n="clearCell">ঘর খালি</span></button>
         </div>
 
@@ -387,6 +387,6 @@
     </div>
 </div>
 
-<script src="app.js?v=2026-12-25"></script>
+<script src="app.js?v=2026-12-26"></script>
 </body>
 </html>

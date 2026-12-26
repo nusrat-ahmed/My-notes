@@ -1875,3 +1875,24 @@ body.resize-mode .row-resizer {
         display: none;
     }
 }
+
+
+/* ---------- Colour that stays on ("paint mode") ---------- */
+
+.rb.paint-btn.painting {
+    position: relative;
+    background: var(--green-soft);
+    border-color: var(--green);
+    box-shadow: inset 0 -6px 0 var(--paint, var(--green));
+}
+
+.rb.paint-btn.painting::after {
+    content: "●";
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--paint, var(--green));
+    text-shadow: 0 0 1px #555;
+}
